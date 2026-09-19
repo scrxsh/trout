@@ -12,9 +12,9 @@
 }
 
 .chart-title {
-  @apply text-xl font-bold text-on-surface mb-1;
+  @apply text-xl font-bold text-on-surface mb-1 text-center;
 }
 
 .chart-subtitle {
-  @apply text-sm text-outline mb-2;
+  @apply text-sm text-outline mb-2 text-center;
 }
