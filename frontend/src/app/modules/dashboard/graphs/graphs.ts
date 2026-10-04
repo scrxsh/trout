@@ -29,13 +29,13 @@ export class Graphs {
 
   public barChartData: ChartData<'bar'> = {
   labels: [
-    'Boyacá Alto',
-    'Versalles',
-    'San Mateo',
-    'Barrio Obrero',
-    'Jardin del Norte',
-    'Belencito',
-    'Zonas Rurales',
+    'Urbanización Apallares',
+    'Surinema',
+    'La Magdalena',
+    'Popular',
+    'Sucre',
+    'Cerros de la Alameda',
+    'Nueva Colombia'
   ],
   datasets: [
     {
