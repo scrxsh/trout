@@ -14,7 +14,7 @@ export class Table {
     {id: 1, description: 'Hacinamiento domiciliario', icon: 'home_work', state: 'Crítico', percent: 88},
     {id: 2, description: 'Disponibilidad de acueducto potable', icon: 'water_drop', state: 'Alto', percent: 76},
     {id: 3, description: 'Adherencia al esquema de vacunación', icon: 'vaccines', state: 'Moderado', percent: 62},
-    {id: 4, description: 'Retraso en la anteción', icon: 'schedule', state: 'En control', percent: 45},
+    {id: 4, description: 'Retraso en la atención del hospital', icon: 'schedule', state: 'En control', percent: 45},
     {id: 5, description: 'Contaminación del aire', icon: 'air_purifier_gen', state: 'Bajo', percent: 28}
   ]
 

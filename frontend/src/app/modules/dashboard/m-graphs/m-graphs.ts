@@ -65,7 +65,7 @@ export class MGraphs {
 
 
   public dChartData: ChartData<'doughnut'> = {
-    labels: ['Probable', 'Sospechoso', 'A confirmar', 'Falso Positivo'],
+    labels: ['Probable', 'Sospechoso', 'A confirmar', 'Falso positivo'],
     datasets: [
       {
         data: [300, 500, 150, 50],
