@@ -1,20 +1,18 @@
 import { Routes } from '@angular/router';
-import { Login } from './modules/auth/login/components/login/login';
-import { Register } from './modules/auth/register/register';
 
-import { loginGuard } from './core/guards/login-guard';
-import { loginPublicGuard } from './core/guards/login-guard-public';
+import { Login } from './features/auth/login/login';
+import { Register } from './features/auth/register/register';
+import { loginGuard } from './core/auth/guards/login-guard';
+import { loginPublicGuard } from './core/auth/guards/login-guard-public';
+import { Layout } from './layout/layout';
 
-import { Layout } from './pages/layout/layout';
-import { Events } from './modules/events/events';
-import { Feed } from './modules/feed/feed';
-import { Social } from './modules/social/social';
-import { Dashboard } from './modules/dashboard/dashboard';
-import { Inicio } from './pages/inicio/inicio';
-import { Trends } from './modules/trends/trends';
-import { GeoSurveillance } from './modules/geo-surveillance/geo-surveillance';
-
-
+import { Home } from './features/home/home';
+import { Dashboard } from './features/dashboard/dashboard';
+import { GeoSurveillance } from './features/geo-surveillance/geo-surveillance';
+import { Trends } from './features/trends/trends';
+import { Events } from './features/events/events';
+import { Feed } from './features/feed/feed';
+import { Social } from './features/social/social';
 
 export const routes: Routes = [
     {
@@ -39,7 +37,7 @@ export const routes: Routes = [
         children: [
             {
               path: 'inicio',
-              component: Inicio
+              component: Home
             },
             {
                 path: 'dashboard',

@@ -7,7 +7,7 @@ import { provideClientHydration, withHttpTransferCacheOptions, withEventReplay }
 // Importación para la versión 8.0.0 de ng2-charts
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 //Importacion de los interceptores de peticiones
-import { loginInterceptor } from './core/interceptors/login-interceptor';
+import { loginInterceptor } from './core/auth/interceptors/login-interceptor';
 import { ThemeService } from './core/theme/services/theme.service';
 
 import localeEs from '@angular/common/locales/es';
