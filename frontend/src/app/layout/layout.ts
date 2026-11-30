@@ -1,34 +1,30 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { AuthService } from '../core/auth/services/auth-service';
-import { CollapsedSidebar } from './services/collapsed-sidebar';
-import { CommonModule, NgClass } from '@angular/common';
-
-import { Sidebar } from './components/sidebar/sidebar';
-import { Navbar } from './components/navbar/navbar';
+import { AuthService } from '@core/auth/services/auth.service';
 import { Footer } from './components/footer/footer';
+import { Navbar } from './components/navbar/navbar';
+import { Sidebar } from './components/sidebar/sidebar';
+import { SidebarStateService } from './services/sidebar-state.service';
 
 @Component({
   selector: 'app-layout',
-  standalone: true,
   imports: [RouterOutlet, Sidebar, Navbar, Footer, NgClass],
   templateUrl: './layout.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './layout.css',
 })
 export class Layout {
-  // logica de el menu lateral
-  public sidebarService = inject(CollapsedSidebar);
+  public sidebarService = inject(SidebarStateService);
+  private authService = inject(AuthService);
 
   toggleSidebar() {
     this.sidebarService.toggle();
   }
 
-  collapsed() : boolean {
+  collapsed(): boolean {
     return this.sidebarService.collapsed();
   }
-
-  private authService = inject(AuthService);
 
   cerrarSesion() {
     this.authService.logout();

@@ -1,19 +1,19 @@
+import { NgClass } from '@angular/common';
 import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../../core/auth/services/auth-service';
-import { CollapsedSidebar } from '../../services/collapsed-sidebar';
-import { CommonModule } from '@angular/common';
+import { AuthService } from '@core/auth/services/auth.service';
+import { SidebarStateService } from '../../services/sidebar-state.service';
 
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, CommonModule],
+  imports: [RouterLink, RouterLinkActive, NgClass],
   templateUrl: './sidebar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './sidebar.css',
 })
 export class Sidebar {
-  public sidebarService = inject(CollapsedSidebar);
+  public sidebarService = inject(SidebarStateService);
 
   toggleSidebar() {
     this.sidebarService.toggle();

@@ -1,0 +1,55 @@
+<section class="bg-surface rounded-2xl p-6 sm:p-8 border border-outline-variant/40 shadow-card space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h3 class="text-lg font-bold text-on-surface">Matriz Territorial de Proyecciones por Cuadrante Urbano</h3>
+      <p class="text-xs text-outline">Consolidado generado por la red neuronal con cruce de datos epidemiológicos distritales</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-xs font-bold text-primary border border-outline-variant/40 transition-colors cursor-pointer">
+        <span class="material-symbols-outlined text-sm">file_download</span>
+        Exportar Informe Predictivo
+      </button>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="border-b border-outline-variant/40 text-outline uppercase text-[10px] tracking-wider">
+          <th class="py-3 px-4 font-bold">Cuadrante / Sector</th>
+          <th class="py-3 px-4 font-bold">Enfermedad Primaria</th>
+          <th class="py-3 px-4 font-bold">Casos Actuales</th>
+          <th class="py-3 px-4 font-bold">Inferencia a 14 Días</th>
+          <th class="py-3 px-4 font-bold">Tendencia Neuronal</th>
+          <th class="py-3 px-4 font-bold">Nivel de Riesgo</th>
+          <th class="py-3 px-4 font-bold text-right">Acción Recomendada</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-outline-variant/25">
+        @for (row of rows(); track row.sector) {
+          <tr class="hover:bg-surface-container-low/60 transition-colors">
+            <td class="py-3.5 px-4 font-bold text-on-surface">{{ row.sector }}</td>
+            <td class="py-3.5 px-4 text-outline">{{ row.primaryDisease }}</td>
+            <td class="py-3.5 px-4 font-bold text-primary">{{ row.currentCases }}</td>
+            <td class="py-3.5 px-4 font-extrabold" [ngClass]="row.forecastClass">{{ row.forecast14Days }}</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1 font-bold" [ngClass]="row.trendClass">
+                <span class="material-symbols-outlined text-sm">{{ row.trendIcon }}</span> {{ row.trendText }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold" [ngClass]="row.riskClass">
+                {{ row.riskLabel }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <button type="button" class="font-bold hover:underline cursor-pointer" [ngClass]="row.actionClass">
+                {{ row.recommendedAction }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

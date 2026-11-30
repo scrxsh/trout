@@ -1,0 +1,44 @@
+<div class="space-y-4">
+  <nav
+    aria-label="Filtros del muro social"
+    class="bg-surface rounded-2xl p-2 border border-outline-variant/40 shadow-sm flex items-center justify-around text-sm font-semibold"
+  >
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        (click)="tabChange.emit(tab.id)"
+        [attr.aria-pressed]="activeTab() === tab.id"
+        class="flex-1 py-2.5 px-3 text-center transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+        [class]="
+          activeTab() === tab.id
+            ? 'text-primary border-b-2 border-primary font-bold'
+            : 'text-outline hover:text-on-surface'
+        "
+      >
+        @if (tab.hasIndicator) {
+          <span class="w-2 h-2 rounded-full bg-secondary inline-block" aria-hidden="true"></span>
+        }
+        <span>{{ tab.label }}</span>
+      </button>
+    }
+  </nav>
+
+  <app-post-composer (publish)="publish.emit($event)" />
+
+  <div class="space-y-4">
+    @for (post of posts(); track post.id) {
+      <app-post-card
+        [post]="post"
+        (toggleLike)="toggleLike.emit($event)"
+        (toggleBookmark)="toggleBookmark.emit($event)"
+        (votePoll)="votePoll.emit($event)"
+      />
+    } @empty {
+      <div
+        class="bg-surface border border-outline-variant/40 rounded-2xl p-8 text-center text-sm text-outline"
+      >
+        No se encontraron publicaciones para el filtro actual.
+      </div>
+    }
+  </div>
+</div>

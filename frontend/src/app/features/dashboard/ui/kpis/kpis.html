@@ -1,0 +1,82 @@
+<div class="py-3 mx-auto space-y-8 pointer-events-none select-none">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- KPI 1 -->
+    <app-kpi-card
+      label="Reportes totales"
+      value="1,248,302"
+      icon="person_search"
+      iconContainerClass="bg-on-tertiary-container/40 text-primary"
+      trendIcon="trending_up"
+      trendText="+12.4% con respecto al mes anterior (marzo)"
+      trendClass="text-green-600"
+    >
+      <div class="h-12 w-full flex items-end space-x-1">
+        <div class="flex-1 bg-primary/20 h-[30%] rounded-t-sm"></div>
+        <div class="flex-1 bg-primary/20 h-[45%] rounded-t-sm"></div>
+        <div class="flex-1 bg-primary/20 h-[60%] rounded-t-sm"></div>
+        <div class="flex-1 bg-primary/20 h-[85%] rounded-t-sm"></div>
+        <div class="flex-1 bg-primary/20 h-[50%] rounded-t-sm"></div>
+        <div class="flex-1 bg-primary/20 h-[80%] rounded-t-sm"></div>
+        <div class="flex-1 bg-primary h-[95%] rounded-t-sm"></div>
+      </div>
+    </app-kpi-card>
+
+    <!-- KPI 2 -->
+    <app-kpi-card
+      label="Índice de salud promedio"
+      value="78.2"
+      valueSuffix="/ 100"
+      icon="vital_signs"
+      iconContainerClass="bg-on-tertiary-container/40 text-tertiary"
+      trendIcon="trending_flat"
+      trendText="Estable en todos las barrios"
+      trendClass="text-amber-600"
+    >
+      <div class="h-12 w-full flex items-center">
+        <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+          <div class="w-[78.2%] h-full bg-linear-135 from-tertiary-container to-secondary-container"></div>
+        </div>
+      </div>
+    </app-kpi-card>
+
+    <!-- KPI 3 -->
+    <app-kpi-card
+      label="Casos activos"
+      labelClass="text-secondary"
+      value="20"
+      icon="emergency"
+      iconContainerClass="bg-secondary-container/20 text-secondary"
+      trendIcon="report"
+      trendText="2 alertas prioritarias"
+      trendClass="text-secondary"
+    >
+      <div class="h-12 w-full flex space-x-2">
+        <div class="w-1/4 h-full bg-secondary-container rounded-lg"></div>
+        <div class="w-1/4 h-full bg-secondary-container/40 rounded-lg"></div>
+        <div class="w-1/4 h-full bg-secondary-container/20 rounded-lg"></div>
+        <div class="w-1/4 h-full bg-secondary-container/10 rounded-lg"></div>
+      </div>
+    </app-kpi-card>
+
+    <!-- KPI 4 -->
+    <app-kpi-card
+      label="Camas disponibles %"
+      value="9.4%"
+      icon="bed"
+      iconContainerClass="bg-outline/20 text-on-surface"
+      trendIcon="info"
+      trendText="Casi a plena capacidad en Urgencias"
+      trendClass="text-primary"
+    >
+      <div class="h-12 w-full flex items-center">
+        <div class="grid grid-cols-5 gap-1 w-full">
+          <div class="h-2 bg-primary rounded-full"></div>
+          <div class="h-2 bg-primary rounded-full"></div>
+          <div class="h-2 bg-primary rounded-full"></div>
+          <div class="h-2 bg-primary rounded-full"></div>
+          <div class="h-2 bg-surface-container rounded-full"></div>
+        </div>
+      </div>
+    </app-kpi-card>
+  </div>
+</div>

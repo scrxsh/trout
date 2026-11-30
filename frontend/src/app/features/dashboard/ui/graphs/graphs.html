@@ -1,0 +1,45 @@
+<div class="w-full pt-2 mb-2">
+  @if(isBrowser){
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+      <app-chart-card
+        id="barras"
+        title="Reportes por barrios"
+        subtitle="Reportes realizados por cada barrio de la ciudad."
+      >
+        <canvas
+          baseChart
+          [data]="barChartData"
+          [options]="barOptions()"
+          [type]="barChartType"
+        ></canvas>
+      </app-chart-card>
+
+      <!--GRAFICO DE PASTEL-->
+      <app-chart-card
+        id="pastel"
+        title="Distribución de Enfermedades"
+        subtitle="Proporción de casos por tipo de enfermedad."
+      >
+        <canvas
+          baseChart
+          [data]="pieChartData"
+          [options]="pieOptions()"
+          [type]="pieChartType"
+        ></canvas>
+      </app-chart-card>
+
+      <app-chart-card
+        id="lineas"
+        title="Tendencias mensuales"
+        subtitle="Tendencias de enfermedades virales y bacterianas en Chiquinquirá."
+      >
+        <canvas
+          baseChart
+          [data]="lineChartData"
+          [options]="lineOptions()"
+          [type]="lineChartType"
+        ></canvas>
+      </app-chart-card>
+    </div>
+  }
+</div>

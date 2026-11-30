@@ -1,70 +1,54 @@
 import { Routes } from '@angular/router';
-
-import { Login } from './features/auth/login/login';
-import { Register } from './features/auth/register/register';
-import { loginGuard } from './core/auth/guards/login-guard';
-import { loginPublicGuard } from './core/auth/guards/login-guard-public';
-import { Layout } from './layout/layout';
-
-import { Home } from './features/home/home';
-import { Dashboard } from './features/dashboard/dashboard';
-import { GeoSurveillance } from './features/geo-surveillance/geo-surveillance';
-import { Trends } from './features/trends/trends';
-import { Events } from './features/events/events';
-import { Feed } from './features/feed/feed';
-import { Social } from './features/social/social';
+import { authGuard } from './core/auth/guards/auth.guard';
 
 export const routes: Routes = [
-    {
-        path: 'login',
-        component: Login,
-        canActivate: [loginPublicGuard]
-    },
-    {
-        path: 'register',
-        component: Register,
-        canActivate: [loginPublicGuard]
-    },
-    {
-        path: '',
-        redirectTo: 'inicio',
-        pathMatch: 'full',
-    },
-    {
-        path: '',
-        component: Layout,
-        canActivateChild: [loginGuard],
-        children: [
-            {
-              path: 'inicio',
-              component: Home
-            },
-            {
-                path: 'dashboard',
-                component: Dashboard
-            },
-            {
-                path: 'geo',
-                component: GeoSurveillance
-            },
-            {
-                path: 'alertas',
-                component: Events
-            },
-            {
-                path: 'noticias',
-                component: Feed
-            },
-            {
-                path: 'social',
-                component: Social
-            },
-            {
-                path: 'tendencias',
-                component: Trends
-            }
-        ]
-    }
+  {
+    path: '',
+    redirectTo: 'inicio',
+    pathMatch: 'full',
+  },
+  {
+    path: '',
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
+  },
+  {
+    path: '',
+    canActivateChild: [authGuard],
+    loadComponent: () => import('./layout/layout').then((m) => m.Layout),
+    children: [
+      {
+        path: 'inicio',
+        loadChildren: () => import('./features/home/home.routes').then((m) => m.HOME_ROUTES),
+      },
+      {
+        path: 'dashboard',
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
+      },
+      {
+        path: 'geo',
+        loadChildren: () => import('./features/geo/geo.routes').then((m) => m.GEO_ROUTES),
+      },
+      {
+        path: 'alertas',
+        loadChildren: () => import('./features/alerts/alerts.routes').then((m) => m.ALERTS_ROUTES),
+      },
+      {
+        path: 'noticias',
+        loadChildren: () => import('./features/feed/feed.routes').then((m) => m.FEED_ROUTES),
+      },
+      {
+        path: 'social',
+        loadChildren: () => import('./features/social/social.routes').then((m) => m.SOCIAL_ROUTES),
+      },
+      {
+        path: 'tendencias',
+        loadChildren: () => import('./features/trends/trends.routes').then((m) => m.TRENDS_ROUTES),
+      },
+    ],
+  },
+  {
+    path: '**',
+    redirectTo: 'inicio',
+  },
 ];
-
-

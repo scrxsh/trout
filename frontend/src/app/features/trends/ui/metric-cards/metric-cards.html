@@ -1,0 +1,18 @@
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+  @for (metric of metrics(); track metric.id) {
+    <div class="bg-surface rounded-2xl p-5 border border-outline-variant/40 shadow-card">
+      <div class="flex items-center justify-between text-xs text-outline">
+        <span class="font-bold uppercase tracking-wider">{{ metric.label }}</span>
+        <span class="material-symbols-outlined text-lg" [ngClass]="metric.iconClass">{{ metric.icon }}</span>
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="text-3xl font-black" [ngClass]="metric.valueClass">{{ metric.value }}</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full" [ngClass]="metric.badgeClass">{{ metric.badge }}</span>
+      </div>
+      <p class="text-xs text-outline mt-2">{{ metric.description }}</p>
+      <div class="mt-3 h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+        <div class="h-full rounded-full" [ngClass]="metric.barClass" [style.width]="metric.progressWidth"></div>
+      </div>
+    </div>
+  }
+</div>

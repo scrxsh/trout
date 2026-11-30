@@ -1,0 +1,9 @@
+<div class="bg-surface p-5 shadow-card rounded-2xl min-w-0">
+  <h2 class="text-xl font-bold text-on-surface mb-1 text-center">{{ title() }}</h2>
+  @if (subtitle()) {
+    <p class="text-sm text-outline mb-2 text-center">{{ subtitle() }}</p>
+  }
+  <div class="chart-wrapper" [ngClass]="wrapperClass()">
+    <ng-content />
+  </div>
+</div>

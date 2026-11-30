@@ -1,11 +1,11 @@
+import { NgClass } from '@angular/common';
 import { Component, ChangeDetectionStrategy, inject, signal} from '@angular/core';
-import { ThemeService } from '../../../core/theme/services/theme.service';
-import { CommonModule } from '@angular/common';
+import { ThemeService } from '@core/theme/services/theme.service';
 @Component({
   selector: 'app-navbar',
-  imports: [CommonModule],
+  imports: [NgClass],
   templateUrl: './navbar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './navbar.css',
 })
 export class Navbar {

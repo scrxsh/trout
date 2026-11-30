@@ -1,0 +1,10 @@
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 20rem;
+}
+
+:host(.chart-tall) .chart-wrapper {
+  height: 24rem;
+}
