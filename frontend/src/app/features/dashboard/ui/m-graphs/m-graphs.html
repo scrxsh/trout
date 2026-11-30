@@ -1,0 +1,31 @@
+<div class="w-full pt-2 mb-2">
+  @if(isBrowser){
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+      <app-chart-card id="barras" class="chart-tall" title="Matriz de Vulnerabilidad">
+        <canvas
+          baseChart
+          [data]="radarChartData"
+          [options]="radarOptions()"
+          [type]="radarChartType"
+        ></canvas>
+      </app-chart-card>
+
+      <app-table />
+
+      <app-chart-card
+        id="dona"
+        class="chart-tall"
+        title="Clasificación de los casos"
+        subtitle="Número de posibles casos de enfermedades virales y bacterianas."
+      >
+        <canvas
+          baseChart
+          [data]="dChartData"
+          [options]="dOptions()"
+          [plugins]="chartPlugins"
+          [type]="dChartType"
+        ></canvas>
+      </app-chart-card>
+    </div>
+  }
+</div>

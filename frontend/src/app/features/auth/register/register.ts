@@ -1,11 +1,84 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators,} from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/services/auth.service';
+
+const EMAIL_PATTERN = /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/;
+const PASSWORD_PATTERN = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,16}$/;
+const PHONE_PATTERN = /^[+\d\s()-]{7,20}$/;
+
+function passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
+  const password = group.get('password')?.value;
+  const confirmPassword = group.get('confirmPassword')?.value;
+  return password && confirmPassword && password !== confirmPassword
+    ? { passwordMismatch: true }
+    : null;
+}
 
 @Component({
   selector: 'app-register',
-  imports: [RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './register.css',
 })
-export class Register {}
+export class Register {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly isLoading = signal(false);
+  readonly errorMessage = signal('');
+
+  readonly registerForm = this.fb.group(
+    {
+      nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(25)]],
+      apellido: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30)]],
+      phoneNumber: ['', [Validators.required, Validators.pattern(PHONE_PATTERN)]],
+      email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
+      password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
+      confirmPassword: ['', [Validators.required]],
+      terms: [false, [Validators.requiredTrue]],
+    },
+    { validators: passwordsMatchValidator },
+  );
+
+  onSubmit(): void {
+    if (this.registerForm.invalid || this.isLoading()) {
+      this.registerForm.markAllAsTouched();
+      return;
+    }
+
+    this.errorMessage.set('');
+    this.isLoading.set(true);
+
+    const { nombre, apellido, email, password, phoneNumber } = this.registerForm.getRawValue();
+
+    this.authService
+      .register({
+        nombre: nombre.trim(),
+        apellido: apellido.trim(),
+        email: email.trim(),
+        password,
+        phoneNumber: phoneNumber.trim(),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.isLoading.set(false);
+          if (res.numOfErrors > 0) {
+            this.errorMessage.set(res.msj || 'No se pudo completar el registro.');
+            return;
+          }
+          this.registerForm.reset();
+          this.router.navigate(['/login']);
+        },
+        error: () => {
+          this.isLoading.set(false);
+          this.errorMessage.set('Error al registrar la cuenta. Inténtalo de nuevo.');
+        },
+      });
+  }
+}

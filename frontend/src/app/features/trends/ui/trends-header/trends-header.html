@@ -1,0 +1,65 @@
+<header class="bg-surface rounded-2xl p-6 sm:p-8 border border-outline-variant/40 shadow-card">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div class="space-y-2 max-w-3xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary-container text-on-primary-container">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span>Arquitectura LSTM Bi-Direccional + Transformer v4.2</span>
+        <span class="text-primary/50">•</span>
+        <span>Chiquinquirá &amp; Boyacá</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">
+        Proyección y Tendencias Epidemiológicas Inteligentes
+      </h1>
+      <p class="text-sm text-outline leading-relaxed">
+        Inferencia predictiva impulsada por redes neuronales recurrentes entrenadas con historiales clínicos, densidad pluviométrica, concentración de vectores y reportes comunitarios en tiempo real.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
+      <div class="bg-surface-container-low rounded-xl px-4 py-3 border border-outline-variant/40 text-left">
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-outline">Precisión F1-Score</span>
+        <span class="text-xl font-black text-primary">94.8%</span>
+      </div>
+      <div class="bg-surface-container-low rounded-xl px-4 py-3 border border-outline-variant/40 text-left">
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-outline">Ventana Predictiva</span>
+        <span class="text-xl font-black text-tertiary">30 Días</span>
+      </div>
+      <button type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-tertiary text-on-primary font-bold text-sm shadow-sm transition-all duration-200 active:scale-95 cursor-pointer">
+        <span class="material-symbols-outlined text-lg">sync</span>
+        <span>Reentrenar Modelo</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-6 pt-6 border-t border-outline-variant/30 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-bold text-outline mr-1 uppercase">Patología en análisis:</span>
+      @for (pathology of pathologies(); track pathology) {
+        <button
+          type="button"
+          (click)="pathologyChange.emit(pathology)"
+          class="px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer"
+          [class]="
+            selectedPathology() === pathology
+              ? 'font-bold bg-primary text-on-primary shadow-sm'
+              : 'font-semibold bg-surface-container-low text-on-surface hover:bg-surface-container-high border border-outline-variant/50'
+          "
+        >
+          {{ pathology }}
+        </button>
+      }
+    </div>
+
+    <div class="flex items-center gap-3 text-xs text-outline">
+      <span class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Datos históricos
+      </span>
+      <span class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span> Proyección IA (Intervalo 95%)
+      </span>
+      <span class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-tertiary border border-on-tertiary-container"></span> Puntos de quiebre
+      </span>
+    </div>
+  </div>
+</header>

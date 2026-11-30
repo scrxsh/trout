@@ -1,0 +1,113 @@
+<div class="space-y-4">
+  <div
+    class="bg-surface rounded-2xl p-3 border border-outline-variant/40 shadow-sm flex items-center gap-3 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary-container/50 transition-all"
+  >
+    <span class="material-symbols-outlined text-outline text-xl" aria-hidden="true">search</span>
+    <input
+      type="text"
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+      placeholder="Buscar reportes o temas..."
+      aria-label="Buscar reportes o temas"
+      class="w-full bg-transparent border-0 focus:ring-0 p-0 text-xs text-on-surface placeholder:text-outline focus:outline-none"
+    />
+    @if (searchQuery()) {
+      <button
+        type="button"
+        (click)="searchChange.emit('')"
+        aria-label="Limpiar búsqueda"
+        class="text-xs font-semibold text-outline hover:text-on-surface shrink-0 cursor-pointer"
+      >
+        Limpiar
+      </button>
+    }
+  </div>
+
+  <section
+    class="bg-surface border border-outline-variant/40 rounded-2xl p-4 shadow-sm space-y-3"
+  >
+    <h2 class="text-sm font-bold text-primary">Tendencias Sanitarias</h2>
+
+    <div class="space-y-2">
+      @for (trend of visibleTrends(); track trend.tag) {
+        <button
+          type="button"
+          (click)="selectTrend.emit(trend.tag)"
+          class="w-full text-left rounded-xl p-2.5 transition-colors cursor-pointer"
+          [class]="
+            searchQuery().toLowerCase() === trend.tag.toLowerCase()
+              ? 'bg-primary-container/40 border border-primary/40'
+              : 'hover:bg-surface-container-low'
+          "
+        >
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-medium text-outline">{{ trend.category }}</span>
+            @if (trend.statusBadge) {
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary-container text-on-secondary-container"
+              >
+                {{ trend.statusBadge }}
+              </span>
+            }
+          </div>
+          <p class="text-xs font-bold text-on-surface mt-0.5">{{ trend.tag }}</p>
+          <p class="text-[11px] text-outline mt-0.5">{{ trend.volumeLabel }}</p>
+        </button>
+      }
+    </div>
+
+    @if (trends().length > 4) {
+      <button
+        type="button"
+        (click)="toggleTrendsVisibility()"
+        class="w-full py-2 text-center text-xs font-bold text-primary hover:bg-primary-container/30 rounded-xl transition-colors cursor-pointer"
+      >
+        {{ showAllTrends() ? 'Ver menos tendencias' : 'Mostrar más tendencias' }}
+      </button>
+    }
+  </section>
+
+  <section
+    class="bg-surface border border-outline-variant/40 rounded-2xl p-4 shadow-sm space-y-3"
+  >
+    <h2 class="text-sm font-bold text-primary">Fuentes Sanitarias Verificadas</h2>
+
+    <div class="space-y-3">
+      @for (authority of authorities(); track authority.id) {
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div
+              class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container text-xs font-bold flex items-center justify-center shrink-0"
+            >
+              {{ authority.initials }}
+            </div>
+
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <p class="text-xs font-bold text-on-surface truncate">{{ authority.name }}</p>
+                @if (authority.verified) {
+                  <span class="material-symbols-outlined text-xs text-primary" aria-hidden="true">verified</span>
+                }
+              </div>
+              <p class="text-[10px] text-outline truncate">{{ authority.handle }}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="toggleFollow.emit(authority.id)"
+            [attr.aria-pressed]="authority.following"
+            class="px-3 py-1 rounded-full text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+            [class]="
+              authority.following
+                ? 'border border-outline-variant text-on-surface hover:bg-surface-container-low'
+                : 'bg-primary text-on-primary hover:bg-tertiary'
+            "
+          >
+            {{ authority.following ? 'Siguiendo' : 'Seguir' }}
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+</div>

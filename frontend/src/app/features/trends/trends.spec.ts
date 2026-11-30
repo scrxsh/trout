@@ -16,7 +16,17 @@ describe('Trends', () => {
     await fixture.whenStable();
   });
 
-  it('should create', () => {
+  it('should create and render metrics and projections', () => {
     expect(component).toBeTruthy();
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Proyección y Tendencias Epidemiológicas Inteligentes');
+    expect(text).toContain('Zona A • Centro / Nororiental');
+  });
+
+  it('updates selected pathology and granularity', () => {
+    component.selectedPathology.set('Dengue & Arbovirosis');
+    component.selectedGranularity.set('weeks');
+    expect(component.selectedPathology()).toBe('Dengue & Arbovirosis');
+    expect(component.selectedGranularity()).toBe('weeks');
   });
 });

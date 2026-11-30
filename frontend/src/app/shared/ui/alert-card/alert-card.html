@@ -1,0 +1,40 @@
+@if (variant() === 'banner') {
+  <div
+    class="bg-surface rounded-2xl p-5 flex flex-col gap-2 shadow-sm relative overflow-hidden border-l-[6px]"
+    [ngClass]="style().border"
+  >
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <div class="p-1.5 rounded-full shrink-0" [ngClass]="style().iconBg">
+          <span class="material-symbols-outlined text-2xl!" [ngClass]="style().text">{{ style().icon }}</span>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-wider" [ngClass]="style().text">{{ tipo() }}</span>
+      </div>
+      @if (metaRight()) {
+        <span class="text-on-surface/70 text-xs">{{ metaRight() }}</span>
+      }
+    </div>
+    <h2 class="font-headline font-bold text-lg text-on-surface tracking-tight -mb-2">{{ titulo() }}</h2>
+    <p class="text-on-surface-variant text-sm leading-relaxed">{{ descripcion() }}</p>
+    @if (footerText()) {
+      <p class="text-on-surface/70 text-xs -mt-1">{{ footerText() }}</p>
+    }
+  </div>
+} @else {
+  <div
+    class="bg-surface rounded-2xl p-5 border-l-5 shadow-sm relative overflow-hidden"
+    [ngClass]="style().border"
+  >
+    <div class="flex items-start justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <div class="w-2.5 h-2.5 rounded-full" [ngClass]="style().dot"></div>
+        <span class="font-label text-[11px] font-bold uppercase tracking-wider" [ngClass]="style().text">{{ tipo() }}</span>
+      </div>
+      @if (metaRight()) {
+        <span class="text-on-surface-variant text-[10px] font-body">{{ metaRight() }}</span>
+      }
+    </div>
+    <h4 class="font-headline font-bold text-on-surface mb-1 text-[16px]">{{ titulo() }}</h4>
+    <p class="text-on-surface-variant font-body text-xs">{{ descripcion() }}</p>
+  </div>
+}

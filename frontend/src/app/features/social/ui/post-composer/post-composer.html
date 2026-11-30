@@ -1,0 +1,71 @@
+<form
+  (submit)="onSubmit($event)"
+  class="bg-surface rounded-2xl p-4 border border-outline-variant/40 shadow-sm"
+>
+  <div class="flex items-start gap-3">
+    <div
+      class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container font-bold text-sm flex items-center justify-center shrink-0"
+    >
+      DR
+    </div>
+
+    <div class="flex-1 space-y-3">
+      <textarea
+        rows="3"
+        [value]="content()"
+        (input)="onInput($event)"
+        placeholder="¿Qué situación sanitaria o reporte comunitario deseas compartir hoy?"
+        aria-label="Nueva publicación comunitaria"
+        class="w-full bg-transparent resize-none border-0 focus:ring-0 p-0 text-sm text-on-surface placeholder:text-outline focus:outline-none"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center gap-2">
+        @for (tag of quickTags; track tag) {
+          <button
+            type="button"
+            (click)="appendTag(tag)"
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container transition-colors cursor-pointer"
+          >
+            {{ tag }}
+          </button>
+        }
+
+        <button
+          type="button"
+          (click)="toggleCritical()"
+          [class]="
+            isCritical()
+              ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary text-on-secondary transition-colors cursor-pointer'
+              : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary-container/20 text-secondary border border-secondary/30 hover:bg-secondary-container/30 transition-colors cursor-pointer'
+          "
+        >
+          {{ isCritical() ? '✓ Alerta Crítica' : '+ Etiquetar Alerta' }}
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-outline-variant/30">
+        <div class="flex items-center gap-1.5 text-outline">
+          <span class="material-symbols-outlined text-lg text-primary" aria-hidden="true">location_on</span>
+          <span class="text-xs">Chiquinquirá, Boyacá</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span
+            class="text-xs font-medium"
+            [class]="isOverLimit() ? 'text-error font-semibold' : 'text-outline'"
+          >
+            {{ charCount() }}/{{ maxLength }}
+          </span>
+
+          <button
+            type="submit"
+            [disabled]="!canPublish()"
+            class="px-5 py-2 rounded-xl bg-primary hover:bg-tertiary text-on-primary text-xs font-bold shadow disabled:opacity-40 transition-all cursor-pointer disabled:cursor-not-allowed"
+          >
+            Publicar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

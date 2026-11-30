@@ -1,0 +1,136 @@
+
+<header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mt-6 bg-surface p-8 rounded-2xl">
+  <div>
+    <h1 class="text-4xl font-bold tracking-tight text-on-surface">Alertas y Prevención</h1>
+    <p class="text-on-surface mt-1 text-sm md:text-xs leading-[1.6]">Nuestro sistema de gestión de alertas y prevención comunitaria transforma la forma en que la población interactúa ante situaciones de riesgo en salud.</p>
+  </div>
+  <button (click)="abrirNueva()" class="bg-secondary text-on-secondary px-6 py-3 rounded-2xl font-bold flex items-center gap-2 hover:opacity-90 transition-opacity shadow-[0_8px_16px_rgba(207,58,58,0.2)]">
+    <span class="material-symbols-outlined text-[20px]!">add</span>Nueva alerta
+  </button>
+</header>
+
+@if (mutationError() && !mostrarModal()) {
+  <div role="alert" class="mt-4 bg-error/10 border border-error/30 text-error px-5 py-3.5 rounded-2xl flex items-center justify-between gap-4">
+    <div class="flex items-center gap-2.5 text-sm font-medium">
+      <span class="material-symbols-outlined text-[20px]!">error</span>
+      <span>{{ mutationError() }}</span>
+    </div>
+    <button type="button" aria-label="Cerrar error" (click)="dismissError()" class="p-1 rounded-full hover:bg-error/10 transition-colors">
+      <span class="material-symbols-outlined text-[18px]!">close</span>
+    </button>
+  </div>
+}
+
+<section class="space-y-4 my-6">
+  @for(alerta of alertasDestacadas(); track alerta.id){
+    <app-alert-card
+      variant="banner"
+      [titulo]="alerta.titulo"
+      [descripcion]="alerta.descripcion"
+      [tipo]="alerta.tipo"
+      metaRight="Hace 10 mins."
+      [footerText]="alerta.fecha + ' • ' + alerta.estado"
+    />
+  }
+</section>
+
+
+
+
+<section class="bg-surface rounded-2xl p-6 md:p-8 shadow-[0_12px_32px_rgba(27,27,27,0.04)]">
+
+  <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-8">
+    <h2 class="font-headline text-xl font-bold text-on-surface">Registro de alertas</h2>
+    <div class="flex flex-col sm:flex-row w-full lg:w-auto gap-4">
+      <div class="relative w-full sm:w-64">
+        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-[20px]!">search</span>
+        <input class="search-bar" placeholder="Buscar alertas..." type="text" [value]="buscarTermino()" (input)="buscarTermino.set($any($event.target).value)"/>
+      </div>
+      <button class="filters" (click)="mostrarFiltros.set(!mostrarFiltros())">
+        <span class="material-symbols-outlined text-[18px]!">filter_list</span>Filtros
+      </button>
+    </div>
+  </div>
+  @if(mostrarFiltros()){
+    <div class="flex flex-wrap items-end gap-4 mb-8 pb-6 border-b border-on-surface/10">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-[11px] font-bold text-tertiary uppercase tracking-wider">Tipo</label>
+        <select class="option-filter" [value]="filtroTipo()" (change)="filtroTipo.set($any($event.target).value)">
+          <option class="bg-surface text-on-surface">Todas</option>
+            @for (t of tiposAlerta; track t) {
+              <option [value]="t" class="bg-surface text-on-surface">{{ t }}</option>
+            }
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-[11px] font-bold text-tertiary uppercase tracking-wider">Estado</label>
+        <select class="option-filter" [value]="filtroEstado()" (change)="filtroEstado.set($any($event.target).value)">
+          <option class="bg-surface text-on-surface">Todos</option>
+            @for (e of estadosAlerta; track e) {
+              <option [value]="e" class="bg-surface text-on-surface">{{ e }}</option>
+            }
+        </select>
+      </div>
+      <button class="text-[#cf3a3a] text-sm font-medium px-4 py-2 rounded-2xl hover:bg-secondary-container/10 transition-all duration-200 ml-2"
+      (click)="filtroTipo.set('Todas'); filtroEstado.set('Todos')">Limpiar filtros</button>
+    </div>
+  }
+
+
+  <div class="w-full overflow-x-auto pb-4">
+    <table class="min-w-[900px] w-full block">
+      <thead class="block w-full">
+        <tr class="border border-outline-variant/40 grid grid-cols-12 gap-4 px-4 pb-4 text-[11px] font-bold text-tertiary uppercase tracking-wider bg-surface-container-low py-3 rounded-2xl text-left">
+          <th class="col-span-2 font-bold">Fecha</th>
+          <th class="col-span-2 font-bold">Tipo</th>
+          <th class="col-span-5 font-bold">Descripción</th>
+          <th class="col-span-2 font-bold">Estado</th>
+          <th class="col-span-1 text-right font-bold">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="space-y-2 block w-full mt-2">
+
+        @for(alerta of alertasFiltradas(); track alerta.id){
+          <tr class="border border-outline-variant/40 grid grid-cols-12 gap-4 px-4 py-4 items-center bg-surface hover:bg-surface-container transition-colors rounded-xl group cursor-default">
+            <td class="col-span-2 text-sm text-on-surface-variant font-medium">{{alerta.fecha}}</td>
+            <td class="col-span-2">
+              <app-status-badge
+                [label]="alerta.tipo"
+                [icon]="getTypeStyle(alerta.tipo).icon"
+                [variantClass]="getTypeStyle(alerta.tipo).badgeBg + ' text-on-surface'"
+                pillClass="rounded-md text-xs font-semibold px-3 py-1"
+              />
+            </td>
+            <td class="col-span-5 text-sm text-on-surface">{{alerta.descripcion}}</td>
+            <td class="col-span-2">
+              <app-status-badge
+                [label]="alerta.estado"
+                [variantClass]="getStatusClass(alerta.estado)"
+              />
+            </td>
+            <td class="col-span-1 flex justify-end gap-2 opacity-100">
+              <button class="p-1.5 text-primary rounded-full transition-colors" (click)="abrirEditar(alerta)">
+                <span class="material-symbols-outlined cursor-pointer">edit</span>
+              </button>
+              <button class="p-1.5 text-secondary rounded-md transition-colors" (click)="eliminarAlerta(alerta.id)">
+                <span class="material-symbols-outlined cursor-pointer">delete</span>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+<!--Modal-->
+@if (mostrarModal()) {
+  <app-alert-modal
+    [alerta]="editandoAlerta()"
+    [errorMessage]="mutationError()"
+    [isSaving]="isSaving()"
+    (cerrar)="cerrarModal()"
+    (guardar)="guardarAlerta($event)">
+  </app-alert-modal>
+}
+
+
