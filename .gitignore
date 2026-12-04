@@ -21,6 +21,7 @@ Thumbs.db
 target/
 build/
 out/
+backend/src/test/
 *.class
 *.jar
 *.war
@@ -31,9 +32,6 @@ out/
 
 # Gradle
 .gradle/
-
-# Tests
-src/test/
 
 # Archivos de seguridad
 jwtKeys/
@@ -62,6 +60,8 @@ frontend/.angular/
 .env
 .env.local
 .env.*
+!.env.example
+!**/.env.example
 
 #Pruebas
 frontend/src/app/pages/pruebas/

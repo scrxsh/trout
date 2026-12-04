@@ -4,6 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @plugin "@tailwindcss/forms";
 @import 'leaflet/dist/leaflet.css';
+@import './styles/components.css';
 
 @font-face {
     font-family: "Open Sans";
