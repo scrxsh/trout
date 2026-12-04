@@ -33,7 +33,7 @@ Crear un archivo llamado `Dockerfile` en la raíz del proyecto backend, desde el
 #### Dockerfile
 
 ```dockerfile
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 ARG JAR_FILE=target/*.jar
 
@@ -72,7 +72,7 @@ target/*-javadoc.jar
 
 #### Explicación de los comandos
 
-* `FROM`: utiliza Amazon Corretto de Java como imagen base. (Se puede usar cualquier JDK o JRE)
+* `FROM`: utiliza Eclipse Temurin JRE 25 como imagen base (alineada con `<java.version>25</java.version>` en `backend/pom.xml`).
 * `ARG JAR_FILE`: define la ubicación del archivo `.jar`.
 * `COPY`: copia el `.jar` dentro de la imagen como `app.jar`.
 * `RUN`: crea un usuario y grupo llamado `spring`.
@@ -109,7 +109,7 @@ sudo docker build -t nombre .
 
 ## B. Angular
 
-Angular + SSR ofrece una gran ventaja al no depender de Nginx para crear un servidor, para este se utiliza node express que viene por default en Angular, tener en cuenta en angular.json los hosts permitidos en la Línea:"allowedHosts": [""], la dockerización consta bajo la modalidad multi-stage
+Angular + SSR ofrece una gran ventaja al no depender de Nginx para crear un servidor, para este se utiliza node express que viene por default en Angular, tener en cuenta en `frontend/angular.json` los hosts permitidos en la línea `"allowedHosts": ["localhost", "127.0.0.1", "frontend", "trout-frontend"]` (ampliable en runtime con `NG_ALLOWED_HOSTS`); la dockerización consta bajo la modalidad multi-stage
 
 #### Dockerfile 
 
@@ -134,7 +134,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-ENV PORT = 4000
+ENV PORT=4000
 
 COPY --from=build /app/dist ./dist
 
@@ -146,7 +146,7 @@ EXPOSE 4000
 
 USER node
 
-CMD ["node", "dist/trout/server.mjs"]
+CMD ["node", "dist/trout/server/server.mjs"]
 
 ```
 
@@ -177,7 +177,7 @@ dist
 * `WORKDIR`: Directorio de trabajo en alpine.
 * `ENV`: Setea dos variables de entorno para el modo de Node.JS si es producción o desarrollo, en este caso para producción y la otra es el puerto interno de alpine. 
 * `COPY`: Copiar todos los archivos necesarios que se compilaron gracias a las dependecias instaladas solo las necesarias copiadas en la carpeta .dist/ y a ./
-* `RUN`: Correr npm en una instalación limpia `npm ci omit=dev --ignore-scripts`, sin los scripts de terceros y omitiendo las librerías de desarrollo y solo lanzar las de producción. 
+* `RUN`: Correr npm en una instalación limpia `npm ci --omit=dev --ignore-scripts`, sin los scripts de terceros y omitiendo las librerías de desarrollo para solo lanzar las de producción.
 * `USER`: Se debe usar el usuario `node` así como el contenedor del backend con el fin de que que tenga los permisos mínimos y necesarios
 * `CMD`: Especifica los comandos por defecto de node, y el server de node express, finalmente para correr ya compilado. 
 
@@ -187,28 +187,35 @@ dist
 ## C. Docker Compose
 
 ### 1. Variables de entorno 
-Se debe utilizar docker compose para ello, primeramente debemos crear un archivo .env en la carpeta infraestucture, para añadir todas las variables de entorno (Enlace en el Readme.MD) tanto de la BD, Backend y Frontend
+Se debe utilizar docker compose para ello; parte de la plantilla `infrastructure/.env.example` para crear el archivo `.env` dentro de la carpeta `infrastructure/` con todas las variables de entorno tanto de la BD, Backend y Frontend SSR:
 
 ```bash
-# BD - Usuario root no se usa por ello contraseña random
+# BD - Usuario root usa contraseña aleatoria
 MYSQL_RANDOM_ROOT_PASSWORD=yes
-MYSQL_DATABASE=nombre-db (preferiblemente el nombre trout_db)
-MYSQL_USER=user
-MYSQL_PASSWORD=pass
+MYSQL_DATABASE=trout_db
+MYSQL_USER=admin-salud
+MYSQL_PASSWORD=cambia_esta_clave
 
-# Backend - Variables del IDE
-DB_URL=url-jbdc
-DB_USER=user
-DB_PASS=pass
+# Backend - Spring Boot
+DB_URL=jdbc:mysql://db:3306/auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+DB_USER=admin-salud
+DB_PASS=cambia_esta_clave
 
-URL_API=direccion-apis
-PRIVATE_KEY=file:/
-PUBLIC_KEY=file:/
+URL_API=api/v1/
+PRIVATE_KEY=file:/keys/private_key.pem
+PUBLIC_KEY=file:/keys/public_key.pem
+CORS_ALLOWED_ORIGINS=http://localhost:4200
+JWT_ISSUER=trout-backend
+JWT_EXPIRATION_MS=604800000
 
+# Frontend SSR (runtime opcional)
+PORT=4000
+API_BASE_URL=http://backend:8080/api/v1
+NG_ALLOWED_HOSTS=localhost,127.0.0.1,frontend,trout-frontend
 ```
 
 ### 2. Script de la BD
-Se debe crear una carpeta `mysql-init` en infraestructure con un Script SQL para crear las bases de datos necesarias para ejecutar el proyecto, el script se puede llamar `init.sql`
+Se debe crear una carpeta `mysql-init` en `infrastructure/` con un Script SQL para crear las bases de datos necesarias para ejecutar el proyecto, el script se puede llamar `init.sql`
 
 ```sql
 -- Ejecución antes de crear el volumen de datos persistentes
@@ -217,9 +224,9 @@ CREATE DATABASE IF NOT EXISTS auth;
 CREATE DATABASE IF NOT EXISTS eventos;
 CREATE DATABASE IF NOT EXISTS feed;
 
-GRANT ALL PRIVILEGES ON auth.* TO 'user'@'%';
-GRANT ALL PRIVILEGES ON eventos.* TO 'user'@'%';
-GRANT ALL PRIVILEGES ON feed.* TO 'user'@'%';
+GRANT ALL PRIVILEGES ON auth.* TO 'admin-salud'@'%';
+GRANT ALL PRIVILEGES ON eventos.* TO 'admin-salud'@'%';
+GRANT ALL PRIVILEGES ON feed.* TO 'admin-salud'@'%';
 ```
 
 ### 3. Archivo .yml

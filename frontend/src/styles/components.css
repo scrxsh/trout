@@ -1,0 +1,81 @@
+@layer components {
+  /* --- Sidebar --- */
+  .sidebar-container {
+    @apply flex flex-col fixed left-0 top-0 py-3.5 space-y-5 bg-surface h-screen w-1/9 z-50 rounded-r-lg border-outline/20 border transition-all duration-50 ease-[cubic-bezier(0.4,0,0.2,1)];
+  }
+
+  .sidebar-container.collapsed {
+    @apply w-1/30 px-0 items-center;
+  }
+
+  .button-no-collapsed {
+    @apply cursor-pointer mt-1 size-7 hover:bg-outline-variant/20 rounded-lg transition-all duration-200 text-shadow-on-surface hover:text-primary;
+  }
+
+  .button-collapsed {
+    @apply cursor-pointer mt-1 size-7 hover:bg-outline-variant/20 rounded-lg transition-all duration-200 text-secondary hover:text-on-secondary-container;
+  }
+
+  .footer-sidebar {
+    @apply flex items-center space-x-3 text-shadow-on-surface px-4 py-3 transition-all duration-200 ease-in-out;
+
+    &:not(.collapsed):hover {
+      @apply translate-x-1 bg-primary-container/50 rounded-2xl;
+    }
+  }
+
+  .footer-sidebar.collapsed {
+    @apply justify-center space-x-0;
+
+    &:hover {
+      @apply translate-y-1 bg-primary-container/50 rounded-2xl;
+    }
+  }
+
+  /* --- Alerts --- */
+  .search-bar {
+    @apply w-full text-on-surface placeholder:text-outline text-sm rounded-2xl py-2.5 pl-11 pr-4 border-none focus:ring-2 focus:ring-primary-container focus:bg-on-primary-container/10 transition-all duration-200 outline-none bg-surface-container;
+  }
+
+  .filters {
+    @apply bg-surface-container text-on-surface px-5 py-2.5 rounded-2xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-primary-container/40 focus:outline-none focus:ring-2 focus:ring-primary-container transition-all duration-200;
+  }
+
+  .option-filter {
+    @apply bg-surface-container border-none text-sm rounded-lg py-2 pl-4 pr-10 focus:ring-2 focus:ring-primary-container focus:bg-on-primary-container/10 transition-all duration-200 outline-none appearance-none cursor-pointer;
+  }
+
+  /* --- Alert Modal / Forms --- */
+  .input-title {
+    @apply block text-sm font-semibold text-on-surface;
+  }
+
+  .input-form {
+    @apply w-full bg-surface-container/45 border-tertiary-container/20 rounded-lg px-4 py-3 text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary-container focus:bg-on-primary-container/10 transition-all duration-200 outline-none;
+  }
+
+  .checkbox-s {
+    @apply size-5 cursor-pointer appearance-none rounded-md
+           border-2 border-tertiary-container/30
+           bg-surface-container/45
+           transition-all duration-200
+           checked:border-primary
+           checked:bg-primary
+           checked:shadow-sm
+           hover:border-primary/60
+           focus:outline-none
+           focus:ring-2 focus:ring-primary/30
+           focus:ring-offset-2
+           focus:ring-offset-surface-container
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* --- Geo Heatmap Interactions --- */
+  .filter-cap-map {
+    @apply px-3 py-1.5 rounded-2xl text-xs font-semibold bg-primary border border-primary/55 text-on-primary hover:bg-primary-container hover:text-on-background shadow-sm flex items-center gap-1 shrink-0;
+  }
+
+  .micro-metrics {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-on-tertiary backdrop-blur-md text-tertiary text-xs font-semibold border border-on-background/10 shadow-lg;
+  }
+}

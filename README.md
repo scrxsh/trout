@@ -1,7 +1,7 @@
 
 # Trout
 
-Este proyecto fue generado utilizando [Angular CLI](https://github.com/angular/angular-cli) versión 22+ y [Spring Boot](https://spring.io/projects/spring-boot) versión 4.1.1 creado con [Spring Initialzr](https://start.spring.io/) para el semillero SISLA de la Fundación Universitaria de San Gil, sede Chiquinquirá
+Este proyecto fue generado utilizando [Angular CLI](https://github.com/angular/angular-cli) versión 22+ y [Spring Boot](https://spring.io/projects/spring-boot) versión 4.2.0 (Java 25) creado con [Spring Initialzr](https://start.spring.io/) para el semillero SISLA de la Fundación Universitaria de San Gil, sede Chiquinquirá
 
 
 ## Servidor de desarrollo (Frontend)
@@ -84,6 +84,12 @@ openssl genrsa -out private_key.pem 4096
 ```bash
 openssl rsa -pubout -in private_key.pem -out public_key.pem
 ```
+
+## Documentación y entorno
+
+- [Documentación de Frontend](docs/frontend-docs.md)
+- [Documentación de Infraestructura y Docker](docs/infrastructure-docs.md)
+- [Plantilla de variables de entorno](infrastructure/.env.example)
 
 ## Documentación de Spring Boot
 
