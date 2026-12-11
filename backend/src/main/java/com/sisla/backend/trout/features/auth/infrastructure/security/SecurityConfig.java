@@ -100,7 +100,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 apiPrefix + "alertas/**",
                                 apiPrefix + "feed/**",
-                                apiPrefix + "geolocation/**"
+                                apiPrefix + "geolocation/**",
+                                apiPrefix + "weather/**"
                         ).authenticated()
                         .anyRequest().authenticated()
                 )

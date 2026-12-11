@@ -36,11 +36,20 @@ describe('Social', () => {
     expect(component.posts()[0].isCriticalAlert).toBe(true);
   });
 
-  it('should filter posts by active tab and search query input', () => {
+  it('should hide search filter by default and filter posts by active tab and search query input', () => {
+    expect(component.mostrarFiltros()).toBe(false);
+    expect(fixture.nativeElement.querySelector('#social-search-input')).toBeNull();
+
     component.activeTab.set('alerts');
     expect(component.filteredPosts().every((post) => post.isCriticalAlert)).toBe(true);
 
     component.activeTab.set('for-you');
+    const filtersBtn = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((b) => b.textContent?.includes('Filtros'));
+    filtersBtn?.click();
+    fixture.detectChanges();
+
     const searchInput = fixture.nativeElement.querySelector(
       'input[aria-label="Buscar reportes o temas"]',
     ) as HTMLInputElement;

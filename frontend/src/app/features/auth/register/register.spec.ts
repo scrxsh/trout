@@ -39,6 +39,23 @@ describe('Register', () => {
     expect(component.registerForm.invalid).toBe(true);
   });
 
+  it('evaluates password requirements in real time and toggles password visibility', () => {
+    component.registerForm.controls.password.setValue('abc');
+    fixture.detectChanges();
+    expect(component.passwordStrength().label).toBe('Débil');
+
+    component.registerForm.controls.password.setValue('Password1');
+    fixture.detectChanges();
+    expect(component.passwordStrength().label).toBe('Fuerte');
+    expect(component.passwordChecks().every((r) => r.met)).toBe(true);
+
+    const pwdInput = fixture.nativeElement.querySelector('#reg-password') as HTMLInputElement;
+    expect(pwdInput.type).toBe('password');
+    component.togglePassword();
+    fixture.detectChanges();
+    expect(pwdInput.type).toBe('text');
+  });
+
   it('shows validation error when backend responds with numOfErrors > 0', () => {
     component.registerForm.setValue({
       nombre: 'Carolina',

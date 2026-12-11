@@ -6,5 +6,5 @@ package com.sisla.backend.trout.features.auth.domain.model;
 public enum RoleEnum {
     ADMIN,
     DOCTOR,
-    CITIZEN
+    CITIZEN,
 }

@@ -89,6 +89,25 @@ describe('Alerts', () => {
     expect(component).toBeTruthy();
   });
 
+  it('hides filter panel by default and toggles it on click', async () => {
+    await loadInitialAlerts(SAMPLE_ALERTS);
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(component.mostrarFiltros()).toBe(false);
+    expect(el.querySelector('#alerts-type-filter')).toBeNull();
+    expect(el.querySelector('[data-testid="alerts-grid"]')).not.toBeNull();
+    expect(el.querySelector('table')).toBeNull();
+
+    const filtersBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Filtros'),
+    );
+    filtersBtn?.click();
+    fixture.detectChanges();
+
+    expect(component.mostrarFiltros()).toBe(true);
+    expect(el.querySelector('#alerts-type-filter')).not.toBeNull();
+  });
+
   it('limits alertasDestacadas to 3 and excludes them from alertasFiltradas', async () => {
     await loadInitialAlerts(SAMPLE_ALERTS);
 

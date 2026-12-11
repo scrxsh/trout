@@ -1,10 +1,24 @@
 <div>
-  <app-last-report/>
-  <app-bar/>
-  <!--ZONA DE ULTIMO REPORTE-->
-  <!--Zona de KPIS-->
-  <app-kpis/>
-  <!--GRAFICOS Y MAPA-->
-  <app-graphs/>
-  <app-m-graphs/>
+  <app-last-report />
+  <app-bar />
+
+  @switch (state.activeTab()) {
+    @case ('analytics') {
+      <div class="dashboard-panel-anim">
+        <app-kpis />
+        <app-graphs />
+        <app-m-graphs />
+      </div>
+    }
+    @case ('perspectivas') {
+      <div class="dashboard-panel-anim">
+        <app-perspectives />
+      </div>
+    }
+    @case ('reportes') {
+      <div class="dashboard-panel-anim">
+        <app-reports />
+      </div>
+    }
+  }
 </div>

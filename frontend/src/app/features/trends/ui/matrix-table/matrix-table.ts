@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TerritorialProjectionRow } from '../../data-access/trends.model';
 
 @Component({
@@ -13,4 +13,5 @@ import { TerritorialProjectionRow } from '../../data-access/trends.model';
 })
 export class MatrixTable {
   readonly rows = input.required<readonly TerritorialProjectionRow[]>();
+  readonly exportCsv = output<void>();
 }

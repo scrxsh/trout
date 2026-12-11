@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   styleUrl: './chart-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'block min-w-0',
+    class: 'block min-w-0 h-full',
   },
 })
 export class ChartCard {

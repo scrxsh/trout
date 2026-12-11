@@ -1,41 +1,30 @@
 import { DatePipe, NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AlertsApiService } from '@features/alerts';
-import { FeedApiService } from '@features/feed';
-import { AlertCard } from '@shared/index';
+import { type Alerta } from '@features/alerts';
+import { type Noticia } from '@features/feed';
+import { AlertCard, SkeletonLoader } from '@shared/index';
 
 @Component({
   selector: 'app-content-row',
-  imports: [NgOptimizedImage, DatePipe, RouterLink, AlertCard],
+  imports: [DatePipe, NgOptimizedImage, RouterLink, AlertCard, SkeletonLoader],
   templateUrl: './content-row.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   styleUrl: './content-row.css',
 })
 export class ContentRow {
-  private readonly newsService = inject(FeedApiService);
-  private readonly alertsService = inject(AlertsApiService);
+  readonly noticias = input<readonly Noticia[]>([]);
+  readonly alerts = input<readonly Alerta[]>([]);
+  readonly isLoadingNews = input<boolean>(false);
+  readonly isLoadingAlerts = input<boolean>(false);
 
-  private readonly noticiasResource = rxResource({
-    stream: () => this.newsService.getNoticias(),
-  });
-
-  readonly noticias = computed(() => this.noticiasResource.value() ?? []);
-
-  featuredNews = computed(() => {
-    const featuredNews = this.noticiasResource.value() ?? [];
-    return featuredNews.slice(0, 2);
-  });
-
-  private readonly alertsResource = rxResource({
-    stream: () => this.alertsService.getAlertas(),
-  });
-
-  readonly alerts = computed(() => this.alertsResource.value() ?? []);
-
-  featuredAlerts = computed(() => {
-    const alerts = this.alertsResource.value() ?? [];
-    return alerts.slice(0, 3);
-  });
+  readonly orderedNews = computed(() =>
+    [...this.noticias()].sort(
+      (a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? '') || b.id - a.id,
+    ),
+  );
+  readonly latestNews = computed(() => this.orderedNews()[0] ?? null);
+  readonly secondaryNews = computed(() => this.orderedNews().slice(1, 3));
+  readonly featuredAlerts = computed(() => this.alerts().slice(0, 3));
 }

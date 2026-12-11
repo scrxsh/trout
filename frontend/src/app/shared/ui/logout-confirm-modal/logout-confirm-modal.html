@@ -1,0 +1,63 @@
+<dialog
+  #dialogEl
+  closedby="any"
+  aria-labelledby="logout-confirm-title"
+  aria-describedby="logout-confirm-desc"
+  (cancel)="onDialogCancel($event)"
+  (close)="onDialogClose()"
+  (click)="onDialogClick($event)"
+  class="m3-modal-dialog w-full max-w-md"
+>
+  <div class="h-1 w-full bg-status-critical shrink-0" aria-hidden="true"></div>
+
+  <header class="shrink-0 bg-surface border-b border-outline-variant/35 px-5 py-4 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="size-9 rounded-lg bg-status-critical-container text-on-status-critical-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[20px]!" aria-hidden="true">logout</span>
+      </div>
+      <h2 id="logout-confirm-title" class="text-base font-extrabold text-on-surface tracking-tight truncate">
+        ¿Cerrar sesión en Trout?
+      </h2>
+    </div>
+
+    <button
+      type="button"
+      aria-label="Cerrar aviso"
+      (click)="cancelar()"
+      class="size-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer shrink-0"
+    >
+      <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">close</span>
+    </button>
+  </header>
+
+  <div id="logout-confirm-desc" class="px-5 py-4 space-y-2.5 text-sm text-on-surface-variant leading-relaxed">
+    <p>
+      Se cerrará tu sesión actual en este dispositivo y tendrás que volver a autenticarte para consultar paneles y alertas.
+    </p>
+    @if (userEmail(); as email) {
+      <div class="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant/45 text-xs text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px]! text-primary" aria-hidden="true">account_circle</span>
+        <span class="truncate font-semibold">{{ email }}</span>
+      </div>
+    }
+  </div>
+
+  <footer class="shrink-0 bg-surface-container-low/70 border-t border-outline-variant/35 px-5 py-3.5 flex items-center justify-end gap-2.5">
+    <button
+      type="button"
+      autofocus
+      (click)="cancelar()"
+      class="px-4 py-2 rounded-lg text-xs font-bold text-on-surface bg-surface border border-outline-variant/60 hover:bg-surface-container transition-colors cursor-pointer"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      (click)="confirmar()"
+      class="px-4 py-2 rounded-lg text-xs font-bold bg-status-critical text-on-status-critical hover:opacity-90 transition-opacity inline-flex items-center gap-1.5 cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-[16px]!" aria-hidden="true">logout</span>
+      <span>Cerrar sesión</span>
+    </button>
+  </footer>
+</dialog>

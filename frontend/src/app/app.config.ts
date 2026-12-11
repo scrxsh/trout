@@ -7,6 +7,8 @@ import { provideClientHydration, withHttpTransferCacheOptions, withEventReplay }
 //Importacion de los interceptores de peticiones
 import { authInterceptor } from './core/auth/interceptors/auth.interceptor';
 import { ThemeService } from './core/theme/services/theme.service';
+import { AppearancePreferencesService } from './features/settings/data-access/appearance-preferences.service';
+import { DemoTourService } from './core/tour/demo-tour.service';
 import { API_BASE_URL } from './core/config/api.tokens';
 import { environment } from '../environments/environment';
 
@@ -23,11 +25,12 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
 
     provideClientHydration(withHttpTransferCacheOptions({includePostRequests: false}), withEventReplay()),
-    // http y clonacion de peticiones en el login
     provideHttpClient(withInterceptors([authInterceptor])),
 
     provideAppInitializer(() => {
       inject(ThemeService).initialize();
+      inject(AppearancePreferencesService).initialize();
+      inject(DemoTourService).initialize();
     })
   ]
 };

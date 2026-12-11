@@ -1,16 +1,16 @@
-<footer class="w-full bg-surface py-8 antialiased border-t border-outline-variant/20 rounded-2xl mt-6 select-none">
-  <div class="max-w-[95%] mx-auto px-8 flex flex-col gap-6">
-    <div class="bg-surface flex flex-col lg:flex-row items-center justify-between gap-6 pb-6 border-b border-outline-variant/20">
+<footer class="w-full bg-surface py-7 antialiased border border-outline-variant/45 shadow-card rounded-2xl mt-6 select-none">
+  <div class="max-w-[95%] mx-auto px-6 sm:px-8 flex flex-col gap-5">
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-5 pb-5 border-b border-outline-variant/35">
       <div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-        <span class="text-xl font-black text-primary tracking-tighter">Trout</span>
-        <span class="hidden sm:inline text-outline">|</span>
+        <span class="text-xl font-black text-primary tracking-tight">Trout</span>
+        <span class="hidden sm:inline text-outline-variant" aria-hidden="true">|</span>
         <span class="text-xs text-on-surface-variant font-medium">Cuidado preventivo y bienestar de vanguardia</span>
       </div>
-      <nav class="flex flex-wrap items-center justify-center gap-6 text-sm font-medium">
-        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">FAQ</a>
+      <nav aria-label="Enlaces institucionales" class="flex flex-wrap items-center justify-center gap-6 text-sm font-medium">
+        <button type="button" (click)="openSupport('faq')" class="text-on-surface-variant hover:text-primary transition-colors cursor-pointer">FAQ</button>
         <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Privacidad</a>
         <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Términos y condiciones</a>
-        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Contacto</a>
+        <button type="button" (click)="openSupport('contact')" class="text-on-surface-variant hover:text-primary transition-colors cursor-pointer">Contacto</button>
       </nav>
     </div>
     <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-outline">
@@ -18,34 +18,17 @@
         <span>© 2026 Semillero SISLA, Fundación Universitaria de San Gil. Todos los derechos reservados.</span>
       </div>
 
-      <div class="flex items-center space-x-2">
-        <a class="w-8 h-8 flex items-center justify-center rounded-full bg-surface-container-high text-primary hover:bg-primary hover:text-white transition-all" href="#" aria-label="Website">
-          <span class="material-symbols-outlined text-[16px]">public</span>
+      <div class="flex items-center gap-2">
+        <a class="size-8 flex items-center justify-center rounded-full bg-surface-container text-primary hover:bg-primary hover:text-on-primary transition-colors" href="#" aria-label="Website">
+          <span class="material-symbols-outlined text-[16px]!" aria-hidden="true">public</span>
         </a>
-        <a class="w-8 h-8 flex items-center justify-center rounded-full bg-surface-container-high text-secondary hover:bg-secondary hover:text-white transition-all" href="#" aria-label="Compartir">
-          <span class="material-symbols-outlined text-[16px]">share</span>
+        <a class="size-8 flex items-center justify-center rounded-full bg-surface-container text-secondary hover:bg-secondary hover:text-on-secondary transition-colors" href="#" aria-label="Compartir">
+          <span class="material-symbols-outlined text-[16px]!" aria-hidden="true">share</span>
         </a>
-        <a class="w-8 h-8 flex items-center justify-center rounded-full bg-surface-container-high text-primary hover:bg-primary hover:text-white transition-all" href="#" aria-label="Comunidad">
-          <span class="material-symbols-outlined text-[16px]">groups</span>
+        <a class="size-8 flex items-center justify-center rounded-full bg-surface-container text-primary hover:bg-primary hover:text-on-primary transition-colors" href="#" aria-label="Comunidad">
+          <span class="material-symbols-outlined text-[16px]!" aria-hidden="true">groups</span>
         </a>
       </div>
     </div>
-
   </div>
 </footer>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

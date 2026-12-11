@@ -1,7 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { StatusBadge } from '@shared/index';
+import { GeoStateService } from '../../data-access/geo-state.service';
 import { Zone } from './distribution-models';
+
+const ZONE_CENTERS: Record<number, { lng: number; lat: number }> = {
+  1: { lng: -73.8191, lat: 5.6222 },
+  2: { lng: -73.8142, lat: 5.6175 },
+  3: { lng: -73.8198, lat: 5.6141 },
+};
 
 @Component({
   selector: 'app-aside-heatmap',
@@ -11,18 +18,26 @@ import { Zone } from './distribution-models';
   styleUrl: './aside-heatmap.css',
 })
 export class AsideHeatmap {
+  private readonly geoState = inject(GeoStateService);
+
+  focusZone(zone: Zone): void {
+    const coords = ZONE_CENTERS[zone.id];
+    if (coords) {
+      this.geoState.focusOn({ ...coords, zoom: 16.2, label: zone.name });
+    }
+  }
 
   colorZoneState: Record<string, string> = {
-    'Monitoreado': 'bg-cyan-500',
-    'Atención inmediata': 'bg-orange-500',
-    'Controlado': 'bg-emerald-500'
-  }
+    'Monitoreado': 'bg-status-info',
+    'Atención inmediata': 'bg-status-warning',
+    'Controlado': 'bg-status-success',
+  };
 
   spanZone: Record<string, string> = {
-    'Monitoreado': 'bg-cyan-100 text-cyan-700',
-    'Atención inmediata': 'bg-orange-100 text-orange-700',
-    'Controlado': 'bg-emerald-100 text-emerald-700'
-  }
+    'Monitoreado': 'bg-status-info-container text-on-status-info-container',
+    'Atención inmediata': 'bg-status-warning-container text-on-status-warning-container',
+    'Controlado': 'bg-status-success-container text-on-status-success-container',
+  };
 
   zones: Zone[] = [
     {

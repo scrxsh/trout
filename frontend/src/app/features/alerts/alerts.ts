@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { AlertCard, StatusBadge, getAlertStatusStyle, getAlertTypeStyle } from '@shared/index';
+import { AlertCard, SkeletonLoader, StatusBadge, getAlertStatusStyle, getAlertTypeStyle } from '@shared/index';
 import { Alerta, EstadoAlerta, TipoAlerta } from './data-access/alert.model';
 import { AlertsApiService } from './data-access/alerts-api.service';
 import { AlertModal } from './ui/alert-modal/alert-modal';
 
 @Component({
   selector: 'app-alerts',
-  imports: [FormsModule, AlertModal, AlertCard, StatusBadge],
+  imports: [FormsModule, AlertModal, AlertCard, StatusBadge, SkeletonLoader],
   templateUrl: './alerts.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './alerts.css',
@@ -33,11 +33,32 @@ export class Alerts {
   getTypeStyle = getAlertTypeStyle;
   getStatusClass = getAlertStatusStyle;
 
-  // Filtros
+  // Filtros (ocultos por defecto según design.md)
   buscarTermino = signal('');
   filtroTipo = signal<TipoAlerta | 'Todas'>('Todas');
   filtroEstado = signal<EstadoAlerta | 'Todos'>('Todos');
   mostrarFiltros = signal(false);
+
+  readonly totalCount = computed(() => (this.alertasResource.value() ?? []).length);
+  readonly activasCount = computed(
+    () => (this.alertasResource.value() ?? []).filter((a) => a.estado === 'Activa').length,
+  );
+  readonly criticasCount = computed(
+    () => (this.alertasResource.value() ?? []).filter((a) => a.tipo === 'Critica').length,
+  );
+  readonly activeFiltersCount = computed(() => {
+    let count = 0;
+    if (this.filtroTipo() !== 'Todas') {
+      count++;
+    }
+    if (this.filtroEstado() !== 'Todos') {
+      count++;
+    }
+    if (this.buscarTermino().trim().length > 0) {
+      count++;
+    }
+    return count;
+  });
 
   // Datos del backend
   alertasDestacadas = computed(() => {
@@ -63,6 +84,12 @@ export class Alerts {
       .filter((a) => tipo === 'Todas' || a.tipo === tipo)
       .filter((a) => estado === 'Todos' || a.estado === estado);
   });
+
+  limpiarFiltros(): void {
+    this.buscarTermino.set('');
+    this.filtroTipo.set('Todas');
+    this.filtroEstado.set('Todos');
+  }
 
   // Metodos para la modal
   abrirNueva(): void {

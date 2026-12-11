@@ -16,4 +16,5 @@ import { Noticia } from '../../data-access/news.model';
 export class NewsCard {
   readonly noticia = input.required<Noticia>();
   readonly highlight = input<boolean>(false);
+  readonly variant = input<'hero' | 'editorial' | 'compact'>('editorial');
 }

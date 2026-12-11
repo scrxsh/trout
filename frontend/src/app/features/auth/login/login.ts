@@ -1,94 +1,63 @@
-import { afterNextRender, Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/services/auth.service';
-import { driver } from 'driver.js';
-import { Router } from '@angular/router';
+import { DemoTourService } from '@core/tour/demo-tour.service';
+import { AuthQuickPreferences } from '../ui/auth-quick-preferences/auth-quick-preferences';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthQuickPreferences],
   templateUrl: './login.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './login.css',
 })
 export class Login {
-  private fb = inject(NonNullableFormBuilder);
-  private authService = inject(AuthService);
-  private router = inject(Router);
-  mensaje = signal<string>('');
-  isLoading = signal<boolean>(false);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly demoTour = inject(DemoTourService);
 
+  readonly mensaje = signal<string>('');
+  readonly isLoading = signal<boolean>(false);
+  readonly showPassword = signal<boolean>(false);
 
-  loginForm = this.fb.group({
+  readonly loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
 
+  togglePassword(): void {
+    this.showPassword.update((v) => !v);
+  }
 
   inLogin(): void {
-    if (this.loginForm.invalid) return;
-    // Extraer los datos del formulario con RawValue - Valor leido
+    if (this.loginForm.invalid || this.isLoading()) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    this.mensaje.set('');
+    this.isLoading.set(true);
+
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
+        this.isLoading.set(false);
         this.router.navigate(['/inicio']).then((nav) => {
-          if (nav) this.loginForm.reset();
+          if (nav) {
+            this.loginForm.reset();
+          }
         });
       },
       error: () => {
         this.isLoading.set(false);
-        this.loginForm.reset();
-        this.mensaje.set('Error de autenticación');
-        setTimeout(() => this.mensaje.set(''), 3000);
-      }
+        this.loginForm.controls.password.reset('');
+        this.mensaje.set('Correo o contraseña incorrectos. Verifica tus datos e inténtalo de nuevo.');
+      },
     });
   }
 
-  constructor() {
-    afterNextRender(() => {
-      this.iniciarTour();
-    });
-  }
-
-  //Driver js
-  iniciarTour() {
-    const driverObj = driver({
-      overlayColor: '#BDB1AF',
-      showProgress: true,
-      popoverClass: 'driverjs-theme',
-      nextBtnText: 'Siguiente',
-      prevBtnText: 'Anterior',
-      doneBtnText: 'OK',
-      steps: [
-        {
-          element: '#email',
-          popover: {
-            title: 'Correo Electronico',
-            description: 'Ingresa tu correo electronico registrado para acceder.',
-            side: 'right',
-            align: 'start',
-          },
-        },
-        {
-          element: '#password',
-          popover: {
-            title: 'Contraseña',
-            description: 'Clave de la cuenta',
-            side: 'left',
-            align: 'start',
-          },
-        },
-        {
-          element: 'button[type="submit"]',
-          popover: {
-            title: 'Boton de Logueo',
-            description: 'Haz clic aquí para loguearte.',
-            side: 'bottom',
-            align: 'center',
-          },
-        },
-      ],
-    });
-    driverObj.drive();
+  iniciarTour(): void {
+    void this.demoTour.startForRoute('login');
   }
 }

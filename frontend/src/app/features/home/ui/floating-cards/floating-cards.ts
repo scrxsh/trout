@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   templateUrl: './floating-cards.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   styleUrl: './floating-cards.css',
 })
 export class FloatingCards {

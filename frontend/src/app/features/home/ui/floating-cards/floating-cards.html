@@ -1,43 +1,69 @@
-<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 max-w-7xl mx-auto items-stretch">
-  <div class="floating-card items-start">
-    <div class="flex items-center gap-4 mb-6">
-      <button class="w-12 h-12 bg-primary text-white rounded-lg flex items-center justify-center text-xl shadow-sm cursor-pointer" routerLink='/dashboard'>
-        <span class="material-symbols-outlined">chart_data</span>
-      </button>
-      <h3 class="text-xl font-bold text-primary">Panel interactivo</h3>
+<section aria-label="Accesos directos a módulos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+  <a
+    routerLink="/dashboard"
+    class="m3-card p-5 sm:p-6 hover:border-primary/45 hover:-translate-y-0.5 transition-[border-color,transform] duration-200 flex items-start gap-3.5 group"
+  >
+    <div class="size-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+      <span class="material-symbols-outlined text-[22px]!" aria-hidden="true">chart_data</span>
     </div>
-    <p class="text-sm">Explora nuestro dashboard de salud con la puedes visualizar métricas clave y analizar tendencias de salud en tiempo real</p>
-  </div>
-  <div class="floating-card">
-    <div class="flex items-center gap-4 mb-6">
-      <button class="w-12 h-12 bg-primary text-white rounded-lg flex items-center justify-center text-xl shadow-sm cursor-pointer" routerLink='/tendencias'>
-        <span class="material-symbols-outlined">warning</span>
-      </button>
-      <h3 class="text-xl font-bold text-primary">Sistema de Alertas</h3>
+    <div class="min-w-0">
+      <h2 class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+        Dashboard
+      </h2>
+      <p class="text-xs text-on-surface-variant mt-0.5 leading-snug">
+        Analítica, perspectivas y reportes en vivo.
+      </p>
     </div>
-    <div class="space-y-2 text-sm text-text-muted">
-      <div class="flex justify-between border-b border-surface-container-high pb-2">
-        <span>Monitoreo de datos</span>
-        <span class="font-medium text-text">24/7 activo</span>
-      </div>
-      <div class="flex justify-between border-b border-surface-container-high pb-2">
-        <span>Alertas tempranas</span>
-        <span class="font-medium text-text">Inmediatas</span>
-      </div>
-      <div class="flex justify-between pt-1">
-        <span>Reportes de estado</span>
-        <span class="font-medium text-text">Diarios</span>
-      </div>
+  </a>
+
+  <a
+    routerLink="/geo"
+    class="m3-card p-5 sm:p-6 hover:border-primary/45 hover:-translate-y-0.5 transition-[border-color,transform] duration-200 flex items-start gap-3.5 group"
+  >
+    <div class="size-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+      <span class="material-symbols-outlined text-[22px]!" aria-hidden="true">map</span>
     </div>
-  </div>
-  <div class="floating-card">
-    <div class="flex items-center gap-4 mb-6">
-      <button class="w-12 h-12 bg-primary text-white rounded-lg flex items-center justify-center text-xl shadow-sm cursor-pointer" routerLink='/social'>
-        <span class="material-symbols-outlined">share_reviews</span>
-      </button>
-      <h3 class="text-xl font-bold text-primary">Pulso social</h3>
+    <div class="min-w-0">
+      <h2 class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+        Vigilancia
+      </h2>
+      <p class="text-xs text-on-surface-variant mt-0.5 leading-snug">
+        Mapa epidemiológico y sectores priorizados.
+      </p>
     </div>
-    <p class="text-2xl font-bold tracking-tight">#Trout</p>
-    <p class="text-sm">Monitorea en tiempo real los temas de salud y alertas epidemiológicas más comentados en redes sociales.</p>
-  </div>
+  </a>
+
+  <a
+    routerLink="/tendencias"
+    class="m3-card p-5 sm:p-6 hover:border-primary/45 hover:-translate-y-0.5 transition-[border-color,transform] duration-200 flex items-start gap-3.5 group"
+  >
+    <div class="size-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+      <span class="material-symbols-outlined text-[22px]!" aria-hidden="true">trending_up</span>
+    </div>
+    <div class="min-w-0">
+      <h2 class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+        Tendencias
+      </h2>
+      <p class="text-xs text-on-surface-variant mt-0.5 leading-snug">
+        Patrones recientes y evolución semanal.
+      </p>
+    </div>
+  </a>
+
+  <a
+    routerLink="/social"
+    class="m3-card p-5 sm:p-6 hover:border-primary/45 hover:-translate-y-0.5 transition-[border-color,transform] duration-200 flex items-start gap-3.5 group"
+  >
+    <div class="size-11 rounded-xl bg-status-success-container text-on-status-success-container flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+      <span class="material-symbols-outlined text-[22px]!" aria-hidden="true">groups</span>
+    </div>
+    <div class="min-w-0">
+      <h2 class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+        Pulso social
+      </h2>
+      <p class="text-xs text-on-surface-variant mt-0.5 leading-snug">
+        Seguimiento comunitario bajo #Trout.
+      </p>
+    </div>
+  </a>
 </section>

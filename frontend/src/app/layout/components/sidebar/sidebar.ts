@@ -1,9 +1,15 @@
 import { NgClass } from '@angular/common';
-import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '@core/auth/services/auth.service';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
+import { NotificationsService } from '@features/notifications';
+import { ProfileModalService } from '@features/profile';
+import { SettingsModalService } from '@features/settings';
+import { SupportModalService } from '@features/support';
+import { LogoutConfirmService } from '@shared/index';
+import { SIDEBAR_NAV_ITEMS } from '../../config/navigation.config';
 import { SidebarStateService } from '../../services/sidebar-state.service';
-
 
 @Component({
   selector: 'app-sidebar',
@@ -13,7 +19,30 @@ import { SidebarStateService } from '../../services/sidebar-state.service';
   styleUrl: './sidebar.css',
 })
 export class Sidebar {
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   public sidebarService = inject(SidebarStateService);
+
+  private readonly currentUrl = signal(this.router.url);
+  protected readonly menuItems = SIDEBAR_NAV_ITEMS;
+
+  protected readonly activeIndex = computed(() => {
+    const cleanPath = this.currentUrl().split(/[?#]/)[0];
+    return this.menuItems.findIndex(
+      (item) => cleanPath === item.route || cleanPath.startsWith(`${item.route}/`),
+    );
+  });
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((event) => {
+        this.currentUrl.set(event.urlAfterRedirects);
+      });
+  }
 
   toggleSidebar() {
     this.sidebarService.toggle();
@@ -23,42 +52,48 @@ export class Sidebar {
     return this.sidebarService.collapsed();
   }
 
-  protected menuItems = [
-    { label: 'Inicio', route: '/inicio', icon: 'home' },
-    { label: 'Dashboard', route: '/dashboard', icon: 'dashboard' },
-    { label: 'Vigilancia', route: '/geo', icon: 'map'},
-    { label: 'Tendencias', route: '/tendencias', icon: 'trending_up' },
-    { label: 'Alertas', route: '/alertas', icon: 'emergency_home'},
-    { label: 'Feed', route: '/noticias', icon: 'newsmode' },
-    { label: 'Social', route: '/social', icon: 'groups' },
-  ];
-
   private readonly shared = computed(
     () =>
-      `flex items-center transition-all duration-200 ease-in-out py-3 ${
-        this.sidebarService.collapsed() ? 'justify-center px-3' : 'px-4 space-x-3'
+      `sidebar-nav-link relative z-10 h-11 flex items-center rounded-xl ${
+        this.sidebarService.collapsed() ? 'justify-center px-2.5' : 'px-3.5 space-x-3'
       }`,
   );
 
-  protected readonly navBase = computed(() => {
-    const base = `${this.shared()} text-shadow-on-surface hover:bg-primary-container/40 hover:rounded-2xl`;
-    return this.sidebarService.collapsed()
-      ? `${base} hover:translate-y-1`
-      : `${base} hover:translate-x-1`;
-  });
+  protected readonly navBase = computed(() => `${this.shared()} text-on-surface`);
 
-  protected readonly navActive = computed(() => {
-    const active = `${this.shared()} bg-primary-container/55 text-primary rounded-2xl shadow-sm`;
-    return this.sidebarService.collapsed() ? active : `${active} mr-1`;
-  });
+  protected readonly navActive = computed(
+    () => `${this.shared()} is-active text-on-primary-container font-semibold`,
+  );
 
   protected getItemClass(isActive: boolean): string {
     return isActive ? this.navActive() : this.navBase();
   }
 
-  private authService = inject(AuthService);
+  private readonly settingsModal = inject(SettingsModalService);
+  private readonly supportModal = inject(SupportModalService);
+  private readonly notificationsService = inject(NotificationsService);
+  private readonly profileModal = inject(ProfileModalService);
+  private readonly logoutConfirm = inject(LogoutConfirmService);
 
-  cerrarSesion() {
-    this.authService.logout();
+  openSupport(): void {
+    this.settingsModal.close();
+    this.notificationsService.close();
+    this.profileModal.close();
+    this.supportModal.open();
+  }
+
+  openSettings(): void {
+    this.supportModal.close();
+    this.notificationsService.close();
+    this.profileModal.close();
+    this.settingsModal.open();
+  }
+
+  cerrarSesion(): void {
+    this.settingsModal.close();
+    this.supportModal.close();
+    this.notificationsService.close();
+    this.profileModal.close();
+    this.logoutConfirm.open();
   }
 }

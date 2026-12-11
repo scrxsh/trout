@@ -17,7 +17,7 @@ export class KpiCard {
   readonly value = input.required<string>();
   readonly valueSuffix = input<string>('');
   readonly icon = input.required<string>();
-  readonly iconContainerClass = input<string>('bg-on-tertiary-container/40 text-primary');
+  readonly iconContainerClass = input<string>('bg-primary-container text-on-primary-container');
   readonly trendIcon = input<string>('');
   readonly trendText = input<string>('');
   readonly trendClass = input<string>('text-primary');

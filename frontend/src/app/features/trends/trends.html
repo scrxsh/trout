@@ -2,17 +2,52 @@
   <app-trends-header
     [pathologies]="pathologies"
     [selectedPathology]="selectedPathology()"
+    [f1Score]="activeDataset().f1Score"
+    [windowLabel]="activeDataset().windowLabel"
+    [isRetraining]="isRetraining()"
     (pathologyChange)="selectedPathology.set($event)"
+    (retrain)="retrainModel()"
   />
 
-  <app-metric-cards [metrics]="metrics" />
+  @if (statusMessage(); as msg) {
+    <div
+      role="status"
+      aria-live="polite"
+      class="svp-fade-in rounded-xl bg-status-success-container text-on-status-success-container border border-status-success/30 px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-2"
+    >
+      <span class="inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">check_circle</span>
+        <span>{{ msg }}</span>
+      </span>
+      <button
+        type="button"
+        aria-label="Cerrar aviso"
+        (click)="statusMessage.set(null)"
+        class="size-6 rounded-lg flex items-center justify-center hover:bg-status-success/15 cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[16px]!" aria-hidden="true">close</span>
+      </button>
+    </div>
+  }
 
-  <app-forecast-chart
-    [granularity]="selectedGranularity()"
-    [features]="features"
-    [topology]="topology"
-    (granularityChange)="selectedGranularity.set($event)"
-  />
+  @if (isRetraining()) {
+    <app-skeleton-loader variant="trends-metrics" label="Reentrenando métricas de red neuronal" />
+    <app-skeleton-loader variant="trends-chart" label="Recalculando curvas predictivas" />
+  } @else {
+    <app-metric-cards [metrics]="metrics()" />
 
-  <app-matrix-table [rows]="projectionRows" />
+    <app-forecast-chart
+      [pathology]="selectedPathology()"
+      [granularity]="selectedGranularity()"
+      [series]="forecastSeries()"
+      [features]="features()"
+      [topology]="topology"
+      [diagnosisTitle]="activeDataset().diagnosisTitle"
+      [diagnosisDetail]="activeDataset().diagnosisDetail"
+      [contingencyNote]="activeDataset().contingencyNote"
+      (granularityChange)="selectedGranularity.set($event)"
+    />
+  }
+
+  <app-matrix-table [rows]="projectionRows()" (exportCsv)="exportReport()" />
 </div>

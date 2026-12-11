@@ -2,11 +2,12 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SkeletonLoader } from '@shared/index';
 import { FeedApiService } from '../../data-access/feed-api.service';
 
 @Component({
   selector: 'app-news-detail',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, SkeletonLoader],
   templateUrl: './news-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,43 +1,133 @@
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-  <div class="lg:col-span-2 rounded-2xl bg-surface p-6 shadow-floating">
-    <h2 class="text-2xl font-bold text-primary mb-8">Últimas noticias</h2>
-    <div class="space-y-8">
-      @for(new of featuredNews(); track new.id){
-        <article class="flex flex-col md:flex-row gap-6 group cursor-pointer">
-          <div class="w-full md:w-2/5 shrink-0 relative">
-            <img class="w-full h-full object-cover rounded-2xl shadow-sm group-hover:shadow-md transition-shadow" [ngSrc]="new.urlImg" fill/>
-          </div>
-          <div class="flex flex-col justify-center">
-            <span class="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">{{ new.fecha | date: 'E, d MMMM, y'}}</span>
-            <h3 class="text-lg font-bold text-primary mb-3 group-hover:text-secondary transition-colors leading-snug">{{new.titulo}}</h3>
-            <p class="text-[17px] leading-relaxed mb-4">{{new.descripcion}}</p>
-            <a class="text-xs font-bold text-primary group-hover:text-secondary flex items-center" [routerLink]="['/noticias', new.id]">Leer más <span class="material-symbols-outlined ml-1 text-sm!">arrow_forward</span></a>
-          </div>
-        </article>
-      }
-    </div>
-  </div>
-
-  <section class="min-w-1/2 -ml-8 h-full shadow-floating rounded-2xl">
-    <div class="lg:col-span-5">
-      <div class="bg-surface/70 rounded-3xl p-5 h-full">
-        <div class="flex justify-between items-center mb-6">
-          <h2 class="font-bold text-lg text-primary">Registro de alertas</h2>
-          <a class="text-xs font-bold text-primary group-hover:text-secondary flex items-center" routerLink="/alertas">Ver todas <span class="material-symbols-outlined ml-1 text-sm!">arrow_forward</span></a>
-        </div>
-        <div class="space-y-4">
-          @for(alert of featuredAlerts(); track alert.id){
-            <app-alert-card
-              variant="compact"
-              [titulo]="alert.titulo"
-              [descripcion]="alert.descripcion"
-              [tipo]="alert.tipo"
-              [metaRight]="alert.fecha"
-            />
-          }
-        </div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+  <!-- Izquierda (7 cols): Últimas noticias compacta -->
+  <section
+    aria-labelledby="home-news-title"
+    class="lg:col-span-7 m3-card p-6 sm:p-7 space-y-5 flex flex-col justify-between"
+  >
+    <div class="space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="home-news-title" class="text-xl font-bold text-on-surface">Últimas noticias</h2>
+        <a
+          routerLink="/noticias"
+          class="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1 transition-colors"
+        >
+          <span>Ver feed</span>
+          <span class="material-symbols-outlined text-sm!" aria-hidden="true">arrow_forward</span>
+        </a>
       </div>
+
+      @if (isLoadingNews()) {
+        <app-skeleton-loader variant="home-news" label="Cargando últimas noticias" />
+      } @else if (latestNews(); as latest) {
+        <a
+          [routerLink]="['/noticias', latest.id]"
+          class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-surface-container-low/80 rounded-xl p-4 border border-outline-variant/45 hover:border-primary/45 transition-colors group"
+        >
+          <div class="md:col-span-5 h-40 sm:h-44 relative overflow-hidden rounded-xl bg-surface-container">
+            @if (latest.urlImg) {
+              <img
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                [ngSrc]="latest.urlImg"
+                [alt]="latest.titulo"
+                fill
+                sizes="(max-width: 767px) 100vw, 25vw"
+              />
+            } @else {
+              <div class="w-full h-full flex items-center justify-center text-outline/50">
+                <span class="material-symbols-outlined text-4xl!" aria-hidden="true">newspaper</span>
+              </div>
+            }
+          </div>
+
+          <div class="md:col-span-7 space-y-2 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container text-[10px] font-bold uppercase tracking-wider">
+                Última noticia
+              </span>
+              <span class="text-[11px] font-semibold text-outline">
+                {{ latest.fecha | date: 'd MMM y' }}
+              </span>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-extrabold text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+              {{ latest.titulo }}
+            </h3>
+
+            <p class="text-xs sm:text-sm text-on-surface-variant line-clamp-2 leading-relaxed">
+              {{ latest.descripcion }}
+            </p>
+
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-primary group-hover:translate-x-0.5 transition-transform pt-0.5">
+              <span>Leer más</span>
+              <span class="material-symbols-outlined text-sm!" aria-hidden="true">arrow_forward</span>
+            </span>
+          </div>
+        </a>
+
+        @if (secondaryNews().length > 0) {
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-outline-variant/20">
+            @for (item of secondaryNews(); track item.id) {
+              <a
+                [routerLink]="['/noticias', item.id]"
+                class="p-4 rounded-xl bg-surface-container-low/80 border border-outline-variant/45 hover:border-primary/45 transition-colors flex flex-col justify-between gap-2 group"
+              >
+                <span class="text-[11px] font-semibold text-outline tabular-nums">
+                  {{ item.fecha | date: 'd MMM y' }}
+                </span>
+                <h3 class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                  {{ item.titulo }}
+                </h3>
+                <p class="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">
+                  {{ item.descripcion }}
+                </p>
+              </a>
+            }
+          </div>
+        }
+      } @else {
+        <div class="p-6 rounded-2xl bg-surface-container-low/70 text-center space-y-2">
+          <span class="material-symbols-outlined text-3xl! text-outline" aria-hidden="true">newspaper</span>
+          <p class="text-xs sm:text-sm text-outline">No hay boletines publicados todavía.</p>
+        </div>
+      }
     </div>
   </section>
 
+  <!-- Derecha (5 cols): Alertas recientes -->
+  <section
+    aria-labelledby="home-alerts-title"
+    class="lg:col-span-5 m3-card p-6 sm:p-7 space-y-4"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="home-alerts-title" class="text-xl font-bold text-on-surface">Alertas recientes</h2>
+      <a
+        routerLink="/alertas"
+        class="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1 transition-colors"
+      >
+        <span>Ver todas</span>
+        <span class="material-symbols-outlined text-sm!" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+
+    @if (isLoadingAlerts()) {
+      <app-skeleton-loader variant="home-alerts" label="Cargando alertas recientes" />
+    } @else if (featuredAlerts().length > 0) {
+      <div class="space-y-3.5">
+        @for (alert of featuredAlerts(); track alert.id) {
+          <app-alert-card
+            variant="compact"
+            [titulo]="alert.titulo"
+            [descripcion]="alert.descripcion"
+            [tipo]="alert.tipo"
+            [metaRight]="alert.fecha"
+          />
+        }
+      </div>
+    } @else {
+      <div class="p-6 rounded-2xl bg-surface-container-low/70 text-center space-y-2">
+        <span class="material-symbols-outlined text-3xl! text-outline" aria-hidden="true">notifications_off</span>
+        <p class="text-xs sm:text-sm text-outline">Sin alertas registradas recientemente.</p>
+      </div>
+    }
+  </section>
 </div>

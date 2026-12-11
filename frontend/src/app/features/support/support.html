@@ -1,0 +1,368 @@
+<dialog
+  #dialogEl
+  closedby="any"
+  aria-labelledby="support-page-title"
+  (cancel)="onDialogCancel($event)"
+  (close)="onDialogClose()"
+  (click)="onDialogClick($event)"
+  class="m3-modal-dialog w-full max-w-lg support-modal-anim"
+>
+  <!-- Cabecera sobria M3 -->
+  <header class="shrink-0 bg-surface border-b border-outline-variant/35 px-5 py-3.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="size-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">help</span>
+      </div>
+      <div class="flex items-baseline gap-1.5 min-w-0">
+        <h2
+          id="support-page-title"
+          class="text-sm sm:text-base font-extrabold text-on-surface tracking-tight truncate"
+        >
+          Soporte
+        </h2>
+        <span class="text-xs font-semibold text-on-surface-variant truncate">· {{ activeSectionLabel() }}</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      aria-label="Cerrar soporte"
+      title="Cerrar"
+      (click)="close()"
+      class="size-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer shrink-0"
+    >
+      <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">close</span>
+    </button>
+  </header>
+
+  <!-- Barra Material 3 solo iconos -->
+  <app-support-nav
+    [activeSection]="activeSection()"
+    (sectionChange)="selectSection($event)"
+  />
+
+  <!-- Cuerpo limpio animado -->
+  <div class="flex-1 overflow-y-auto bg-surface p-4 sm:p-5">
+    @switch (activeSection()) {
+      @case ('faq') {
+        <div class="space-y-3 tab-panel-anim">
+          <div class="relative">
+            <span
+              class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[17px]!"
+              aria-hidden="true"
+            >
+              search
+            </span>
+            <input
+              type="text"
+              aria-label="Buscar pregunta frecuente"
+              placeholder="Buscar ayuda rápida..."
+              [value]="faqSearch()"
+              (input)="faqSearch.set($any($event.target).value)"
+              class="w-full bg-surface-container-low border border-outline-variant/55 rounded-xl pl-9 pr-3 py-2 text-xs text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+
+          @if (filteredFaqs().length > 0) {
+            <div class="space-y-2">
+              @for (item of filteredFaqs(); track item.id) {
+                <article class="bg-surface-container-low/70 rounded-xl border border-outline-variant/40 overflow-hidden">
+                  <button
+                    type="button"
+                    [attr.aria-expanded]="expandedFaqId() === item.id"
+                    (click)="toggleFaq(item.id)"
+                    class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-surface-container transition-colors cursor-pointer"
+                  >
+                    <div class="min-w-0">
+                      <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-primary">
+                        {{ item.category }}
+                      </span>
+                      <h3 class="text-xs font-bold text-on-surface leading-snug">
+                        {{ item.question }}
+                      </h3>
+                    </div>
+                    <span
+                      class="material-symbols-outlined text-[18px]! text-outline shrink-0 transition-transform duration-200"
+                      [class.rotate-180]="expandedFaqId() === item.id"
+                      aria-hidden="true"
+                    >
+                      expand_more
+                    </span>
+                  </button>
+
+                  @if (expandedFaqId() === item.id) {
+                    <div class="px-3.5 pb-3 pt-2 text-xs text-on-surface-variant leading-relaxed border-t border-outline-variant/25 tab-panel-anim">
+                      {{ item.answer }}
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="bg-surface-container-low rounded-xl p-5 text-center border border-outline-variant/40 space-y-2">
+              <p class="text-xs font-semibold text-on-surface-variant">No se encontraron coincidencias.</p>
+              <button
+                type="button"
+                (click)="faqSearch.set('')"
+                class="text-xs font-bold text-primary cursor-pointer"
+              >
+                Ver todas
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('ticket') {
+        <div class="space-y-4 tab-panel-anim">
+          <form (submit)="submitTicket($event)" class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="support-ticket-category" class="text-xs font-bold text-on-surface shrink-0">
+                Categoría
+              </label>
+              <select
+                id="support-ticket-category"
+                [value]="ticketCategory()"
+                (change)="onCategoryChange($event)"
+                class="text-xs font-medium bg-surface-container-low border border-outline-variant/55 rounded-xl px-2.5 py-1.5 text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20"
+              >
+                @for (cat of categories; track cat) {
+                  <option [value]="cat" class="bg-surface text-on-surface">{{ cat }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-on-surface">Prioridad</span>
+              <div class="inline-flex p-0.5 bg-surface-container-low rounded-xl border border-outline-variant/40 gap-0.5">
+                @for (prio of priorities; track prio) {
+                  <button
+                    type="button"
+                    [attr.aria-pressed]="ticketPriority() === prio"
+                    (click)="ticketPriority.set(prio)"
+                    class="px-2.5 py-1 rounded-lg text-[11px] transition-colors cursor-pointer"
+                    [class]="
+                      ticketPriority() === prio
+                        ? 'bg-primary text-on-primary font-bold shadow-xs'
+                        : 'text-on-surface-variant font-medium hover:text-on-surface'
+                    "
+                  >
+                    {{ prio }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label for="support-ticket-subject" class="text-xs font-bold text-on-surface block">
+                Asunto
+              </label>
+              <input
+                id="support-ticket-subject"
+                type="text"
+                aria-label="Asunto del reporte"
+                placeholder="Resumen breve del inconveniente..."
+                [value]="ticketSubject()"
+                (input)="ticketSubject.set($any($event.target).value)"
+                class="input-form text-xs py-2"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label for="support-ticket-detail" class="text-xs font-bold text-on-surface block">
+                Detalle
+              </label>
+              <textarea
+                id="support-ticket-detail"
+                rows="3"
+                aria-label="Detalle del reporte"
+                placeholder="Describe qué ocurrió o qué módulo estabas usando..."
+                [value]="ticketDetail()"
+                (input)="ticketDetail.set($any($event.target).value)"
+                class="input-form text-xs py-2 resize-none"
+              ></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button
+                type="submit"
+                [disabled]="!ticketSubject().trim() || !ticketDetail().trim()"
+                class="px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-default inline-flex items-center gap-1.5"
+              >
+                <span class="material-symbols-outlined text-[15px]!" aria-hidden="true">send</span>
+                <span>Enviar reporte</span>
+              </button>
+            </div>
+          </form>
+
+          @if (tickets().length > 0) {
+            <section aria-label="Tickets recientes" class="pt-3 border-t border-outline-variant/25 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-primary">Reportes locales recientes</span>
+                <button
+                  type="button"
+                  (click)="clearTickets()"
+                  class="text-[11px] font-semibold text-on-surface-variant hover:text-secondary cursor-pointer"
+                >
+                  Limpiar
+                </button>
+              </div>
+
+              <ul class="space-y-1.5">
+                @for (ticket of tickets(); track ticket.id) {
+                  <li class="bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/35 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-mono text-[10px] font-bold text-primary">{{ ticket.id }}</span>
+                        <span class="text-[10px] text-on-surface-variant">{{ ticket.category }}</span>
+                      </div>
+                      <p class="text-xs font-bold text-on-surface truncate">{{ ticket.subject }}</p>
+                    </div>
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
+                      [class]="getPriorityBadgeClass(ticket.priority)"
+                    >
+                      {{ ticket.priority }}
+                    </span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+
+      @case ('status') {
+        <div class="space-y-3 tab-panel-anim">
+          <section aria-label="Diagnóstico del sistema" class="space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+              <span class="text-xs font-bold text-primary">Estado actual de la sesión</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-success-container text-on-status-success-container text-[10px] font-bold">
+                <span class="size-1.5 rounded-full bg-status-success" aria-hidden="true"></span>
+                <span>Operativo</span>
+              </span>
+            </div>
+
+            <dl class="space-y-1.5 text-xs">
+              <div class="flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/30">
+                <dt class="font-semibold text-on-surface-variant">Autenticación</dt>
+                <dd class="font-bold text-on-surface">{{ diagnosticSnapshot().sessionStatus }}</dd>
+              </div>
+              <div class="flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/30">
+                <dt class="font-semibold text-on-surface-variant">Tema / Densidad</dt>
+                <dd class="font-bold text-on-surface">
+                  {{ diagnosticSnapshot().lightingLabel }} · {{ diagnosticSnapshot().densityLabel }}
+                </dd>
+              </div>
+              <div class="flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/30">
+                <dt class="font-semibold text-on-surface-variant">Escala tipográfica</dt>
+                <dd class="font-bold text-primary tabular-nums">{{ diagnosticSnapshot().fontScalePx }}</dd>
+              </div>
+              <div class="flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/30">
+                <dt class="font-semibold text-on-surface-variant">Ruta activa</dt>
+                <dd class="font-mono font-bold text-on-surface truncate max-w-44">
+                  {{ diagnosticSnapshot().currentRoute }}
+                </dd>
+              </div>
+              <div class="flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/30">
+                <dt class="font-semibold text-on-surface-variant">Módulos</dt>
+                <dd class="font-semibold text-on-surface">{{ diagnosticSnapshot().modulesLabel }}</dd>
+              </div>
+            </dl>
+
+            <div class="flex justify-end pt-1">
+              <button
+                type="button"
+                (click)="copyDiagnostic()"
+                class="px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[15px]!" aria-hidden="true">content_copy</span>
+                <span>Copiar diagnóstico</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      }
+
+      @case ('contact') {
+        <div class="space-y-4 tab-panel-anim">
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-primary block">Mesa de ayuda · Semillero SISLA</span>
+                <span class="text-[11px] text-on-surface-variant">Fundación Universitaria de San Gil · Unisangil</span>
+              </div>
+              <span class="material-symbols-outlined text-primary text-xl!" aria-hidden="true">support_agent</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/35">
+              <div class="min-w-0">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Correo técnico</span>
+                <span class="text-xs font-bold text-on-surface truncate block">{{ supportEmail }}</span>
+              </div>
+              <button
+                type="button"
+                (click)="copyContactEmail()"
+                class="px-2.5 py-1 rounded-lg bg-surface border border-outline-variant/55 text-[11px] font-bold text-primary hover:bg-surface-container transition-colors cursor-pointer shrink-0"
+              >
+                Copiar
+              </button>
+            </div>
+
+            <div class="bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/35 flex items-center justify-between text-xs">
+              <span class="font-semibold text-on-surface-variant">Horario</span>
+              <span class="font-bold text-on-surface">Lun – Vie · 8:00 a.m. – 5:00 p.m.</span>
+            </div>
+          </section>
+
+          <section class="pt-3 border-t border-outline-variant/25 space-y-2">
+            <span class="text-xs font-bold text-primary block">Atajos y personalización</span>
+            <div class="flex items-center justify-between text-xs bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/30">
+              <span class="text-on-surface-variant font-medium">Buscar en Dashboard</span>
+              <kbd class="px-2 py-0.5 rounded bg-surface border border-outline-variant/55 font-mono text-[11px] font-bold text-on-surface">
+                Ctrl + K
+              </kbd>
+            </div>
+            <div class="flex items-center justify-between text-xs bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/30">
+              <span class="text-on-surface-variant font-medium">Cerrar modales flotantes</span>
+              <kbd class="px-2 py-0.5 rounded bg-surface border border-outline-variant/55 font-mono text-[11px] font-bold text-on-surface">
+                Esc
+              </kbd>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+              <button
+                type="button"
+                (click)="openAppearanceSettings()"
+                class="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[15px]!" aria-hidden="true">settings</span>
+                <span>Abrir Configuración</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Pie compacto fijo -->
+  <footer class="shrink-0 bg-surface-container-low/70 border-t border-outline-variant/35 px-4 py-3 flex items-center justify-between gap-2">
+    <div class="min-w-0" role="status" aria-live="polite">
+      @if (feedbackMessage(); as msg) {
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-status-success-container text-on-status-success-container text-[11px] font-bold tab-panel-anim">
+          <span class="material-symbols-outlined text-xs!" aria-hidden="true">check_circle</span>
+          <span>{{ msg }}</span>
+        </span>
+      }
+    </div>
+
+    <button
+      type="button"
+      (click)="close()"
+      class="px-4 py-1.5 text-xs font-bold text-on-primary bg-primary hover:opacity-90 rounded-lg transition-opacity cursor-pointer shrink-0"
+    >
+      Cerrar
+    </button>
+  </footer>
+</dialog>

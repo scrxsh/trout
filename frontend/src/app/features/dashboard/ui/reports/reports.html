@@ -1,0 +1,257 @@
+<div class="space-y-6 py-2">
+  <!-- Tarjetas resumen de Reportes -->
+  <section aria-label="Resumen de reportes" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="m3-card p-5 flex items-center justify-between gap-4">
+      <div>
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-outline">
+          Reportes emitidos
+        </span>
+        <span class="mt-1 block text-2xl font-black text-primary tabular-nums">
+          {{ summary().total }}
+        </span>
+        <span class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-on-surface-variant">
+          <span class="material-symbols-outlined text-sm! text-status-success" aria-hidden="true">task_alt</span>
+          <span>{{ summary().publishedCount }} publicados oficialmente</span>
+        </span>
+      </div>
+      <div class="size-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-2xl!" aria-hidden="true">description</span>
+      </div>
+    </div>
+
+    <div class="m3-card p-5 flex items-center justify-between gap-4">
+      <div>
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-outline">
+          Cumplimiento SIVIGILA
+        </span>
+        <span class="mt-1 block text-2xl font-black text-status-success tabular-nums">
+          {{ summary().avgCompliancePct }}%
+        </span>
+        <span class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-on-surface-variant">
+          <span class="material-symbols-outlined text-sm! text-primary" aria-hidden="true">schedule</span>
+          <span>Ventana: {{ state.selectedPeriodOption().label }}</span>
+        </span>
+      </div>
+      <div class="size-11 rounded-xl bg-status-success-container text-on-status-success-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-2xl!" aria-hidden="true">fact_check</span>
+      </div>
+    </div>
+
+    <div class="m3-card p-5 flex items-center justify-between gap-4">
+      <div>
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-outline">
+          Casos consolidados
+        </span>
+        <span class="mt-1 block text-2xl font-black text-on-surface tabular-nums">
+          {{ summary().consolidatedCases }}
+        </span>
+        <span class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-on-surface-variant">
+          <span class="material-symbols-outlined text-sm! text-secondary" aria-hidden="true">location_on</span>
+          <span>Barrio: {{ state.selectedBarrio() }}</span>
+        </span>
+      </div>
+      <div class="size-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-2xl!" aria-hidden="true">summarize</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gráficos animados de Reportes -->
+  @if (isBrowser) {
+    <section aria-label="Gráficos de reportes" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 min-w-0">
+        <app-chart-card
+          id="reportes-cumplimiento"
+          title="Volumen y cumplimiento SIVIGILA"
+          subtitle="Reportes emitidos frente a porcentaje de oportunidad epidemiológica."
+        >
+          <canvas
+            baseChart
+            [data]="complianceChartData()"
+            [options]="complianceChartOptions()"
+            [type]="complianceChartType"
+          ></canvas>
+        </app-chart-card>
+      </div>
+
+      <div class="lg:col-span-5 min-w-0">
+        <app-chart-card
+          id="reportes-tipos"
+          title="Distribución por tipo de reporte"
+          subtitle="Participación por línea de vigilancia sanitaria."
+        >
+          <canvas
+            baseChart
+            [data]="typeChartData()"
+            [options]="typeChartOptions()"
+            [type]="typeChartType"
+          ></canvas>
+        </app-chart-card>
+      </div>
+    </section>
+  }
+
+  <!-- Listado y detalle interactivo de reportes -->
+  <section
+    aria-labelledby="reports-registry-title"
+    class="m3-card p-5 sm:p-6 space-y-5"
+  >
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 id="reports-registry-title" class="text-lg sm:text-xl font-bold text-primary">
+          Repositorio de reportes territoriales
+        </h2>
+        <p class="text-xs sm:text-sm text-on-surface-variant">
+          Filtra por estado o explora el detalle individual listo para exportación.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        @for (status of statusOptions; track status) {
+          <button
+            type="button"
+            [attr.aria-pressed]="statusFilter() === status"
+            (click)="statusFilter.set(status)"
+            class="px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer"
+            [class]="
+              statusFilter() === status
+                ? 'bg-primary text-on-primary shadow-xs'
+                : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
+            "
+          >
+            {{ status }}
+          </button>
+        }
+
+        <button
+          type="button"
+          [disabled]="displayedReports().length === 0"
+          (click)="exportCsv()"
+          class="ml-0 sm:ml-2 px-4 py-1.5 rounded-full bg-secondary text-on-secondary text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition-[opacity,transform] cursor-pointer disabled:opacity-45 disabled:cursor-default"
+        >
+          <span class="material-symbols-outlined text-base!" aria-hidden="true">download</span>
+          <span>Exportar CSV</span>
+        </button>
+      </div>
+    </div>
+
+    @if (selectedReport(); as activeReport) {
+      <div
+        role="region"
+        aria-label="Vista previa de reporte"
+        class="rounded-xl bg-primary-container/25 border border-primary/30 p-4 sm:p-5 space-y-3"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs font-bold text-primary">{{ activeReport.codigo }}</span>
+              <app-status-badge
+                [label]="activeReport.estado"
+                [variantClass]="getStatusBadgeClass(activeReport.estado)"
+              />
+              <span class="text-xs font-semibold text-on-surface-variant">{{ activeReport.tipo }} · {{ activeReport.semanaEp }}</span>
+            </div>
+            <h3 class="text-base font-extrabold text-on-surface">{{ activeReport.titulo }}</h3>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              (click)="downloadReportJson(activeReport)"
+              class="px-3 py-1.5 rounded-xl bg-surface text-primary text-xs font-bold border border-outline-variant/50 hover:bg-surface-container transition-colors inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-sm!" aria-hidden="true">data_object</span>
+              <span>JSON</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Cerrar detalle de reporte"
+              (click)="selectedReportId.set(null)"
+              class="size-8 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface transition-colors cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-on-surface leading-relaxed">{{ activeReport.resumen }}</p>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs text-outline font-semibold">
+          <span>Barrio: <strong class="text-on-surface">{{ activeReport.barrio }}</strong></span>
+          <span>Responsable: <strong class="text-on-surface">{{ activeReport.responsable }}</strong></span>
+          <span>Casos: <strong class="text-on-surface">{{ activeReport.casosRegistrados }}</strong></span>
+          <span>Cumplimiento: <strong class="text-primary">{{ activeReport.cumplimientoPct }}%</strong></span>
+        </div>
+      </div>
+    }
+
+    @if (displayedReports().length > 0) {
+      <div class="w-full overflow-x-auto pb-2">
+        <table class="min-w-[820px] w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-outline-variant/25 text-[11px] font-bold uppercase tracking-wider text-tertiary">
+              <th class="py-3 px-3">Código</th>
+              <th class="py-3 px-3">Reporte</th>
+              <th class="py-3 px-3">Tipo</th>
+              <th class="py-3 px-3">Barrio</th>
+              <th class="py-3 px-3">Estado</th>
+              <th class="py-3 px-3 text-right">Cumpl.</th>
+              <th class="py-3 px-3 text-right">Detalle</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant/15 text-xs sm:text-sm">
+            @for (report of displayedReports(); track report.id) {
+              <tr class="hover:bg-surface-container-low/70 transition-colors">
+                <td class="py-3.5 px-3 font-mono text-xs font-bold text-primary whitespace-nowrap">
+                  {{ report.codigo }}
+                </td>
+                <td class="py-3.5 px-3">
+                  <div class="font-bold text-on-surface">{{ report.titulo }}</div>
+                  <div class="text-[11px] text-outline">{{ report.fecha }} · {{ report.responsable }}</div>
+                </td>
+                <td class="py-3.5 px-3 text-xs font-semibold text-outline whitespace-nowrap">
+                  {{ report.tipo }}
+                </td>
+                <td class="py-3.5 px-3 text-xs font-semibold text-on-surface whitespace-nowrap">
+                  {{ report.barrio }}
+                </td>
+                <td class="py-3.5 px-3 whitespace-nowrap">
+                  <app-status-badge
+                    [label]="report.estado"
+                    [variantClass]="getStatusBadgeClass(report.estado)"
+                  />
+                </td>
+                <td class="py-3.5 px-3 text-right font-bold tabular-nums text-on-surface whitespace-nowrap">
+                  {{ report.cumplimientoPct }}%
+                </td>
+                <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                  <button
+                    type="button"
+                    (click)="togglePreview(report.id)"
+                    class="px-3 py-1 rounded-xl bg-surface-container text-primary text-xs font-bold hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
+                  >
+                    {{ selectedReportId() === report.id ? 'Ocultar' : 'Ver detalle' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="p-8 rounded-2xl bg-surface-container-low/70 text-center space-y-3">
+        <span class="material-symbols-outlined text-3xl! text-outline" aria-hidden="true">folder_off</span>
+        <p class="text-sm font-semibold text-on-surface">
+          No hay reportes que coincidan con el período, barrio o búsqueda actuales.
+        </p>
+        <button
+          type="button"
+          (click)="resetAllFilters()"
+          class="px-5 py-2 rounded-full bg-primary text-on-primary text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+        >
+          Limpiar filtros
+        </button>
+      </div>
+    }
+  </section>
+</div>

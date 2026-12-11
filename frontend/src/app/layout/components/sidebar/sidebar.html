@@ -1,46 +1,103 @@
 <aside class="sidebar-container" [class.collapsed]="collapsed()">
-    <div class="px-6 mb-4 flex items-start" [class.justify-between]="!sidebarService.collapsed()" [class.justify-center]="sidebarService.collapsed()">
-        @if (!sidebarService.collapsed()) {
-            <div class="flex-1 transition-opacity duration-300 pointer-events-none select-none">
-                <h1 class="flex items-center gap-0.5 text-lg font-semibold text-primary">
-                  <img src="/icon.svg" alt="" class="h-7 w-auto shrink-0" />
-                Trout
-                </h1>
-                <p class="text-[9px] tracking-widest text-outline font-bold">Salud Comunitaria</p>
-            </div>
-        }
-        <button [ngClass]="sidebarService.collapsed() ? 'button-collapsed' : 'button-no-collapsed'" (click)="toggleSidebar()">
-            <span class="material-symbols-outlined block group-hover:-translate-x-0.5 transition-transform" [ngClass]="sidebarService.collapsed() ? 'text-2xl! font-bold!'  : 'text-lg!'">{{ sidebarService.collapsed() ? 'cardiology' : 'arrow_menu_close' }}</span>
-        </button>
+  <div
+    class="px-5 mb-2 flex items-start"
+    [class.justify-between]="!sidebarService.collapsed()"
+    [class.justify-center]="sidebarService.collapsed()"
+  >
+    @if (!sidebarService.collapsed()) {
+      <div class="flex-1 svp-fade-in pointer-events-none select-none">
+        <div class="flex items-center gap-1.5 text-lg font-extrabold text-primary tracking-tight">
+          <img src="/icon.svg" alt="" class="h-7 w-auto shrink-0" />
+          <span>Trout</span>
+        </div>
+        <p class="text-[11px] tracking-wider uppercase text-tertiary font-bold mt-0.5">
+          Salud Comunitaria
+        </p>
+      </div>
+    }
+    <button
+      type="button"
+      [attr.aria-label]="sidebarService.collapsed() ? 'Expandir barra lateral' : 'Contraer barra lateral'"
+      [attr.aria-expanded]="!sidebarService.collapsed()"
+      [ngClass]="sidebarService.collapsed() ? 'button-collapsed' : 'button-no-collapsed'"
+      (click)="toggleSidebar()"
+    >
+      <span
+        class="material-symbols-outlined block transition-transform duration-200"
+        [ngClass]="sidebarService.collapsed() ? 'text-2xl! font-bold!' : 'text-lg!'"
+        aria-hidden="true"
+      >
+        {{ sidebarService.collapsed() ? 'cardiology' : 'arrow_menu_close' }}
+      </span>
+    </button>
+  </div>
+
+  <nav data-tour="sidebar-nav" aria-label="Navegación principal" class="flex-1 px-3">
+    <div class="relative flex flex-col gap-1.5">
+      @if (activeIndex() >= 0) {
+        <span
+          aria-hidden="true"
+          class="sidebar-active-pill"
+          [style.--active-index]="activeIndex()"
+        ></span>
+      }
+
+      @for (item of menuItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+          [class]="getItemClass(rla.isActive)"
+        >
+          <span
+            class="material-symbols-outlined text-[20px]! sidebar-nav-icon"
+            [class.is-active]="rla.isActive"
+            aria-hidden="true"
+          >
+            {{ item.icon }}
+          </span>
+          @if (!sidebarService.collapsed()) {
+            <span class="font-medium text-sm truncate">{{ item.label }}</span>
+          }
+        </a>
+      }
     </div>
-    <nav class="flex-1 px-4 space-y-2">
-        @for (item of menuItems; track item.route) {
-        <a [routerLink]="item.route" routerLinkActive  #rla="routerLinkActive" [class]="getItemClass(rla.isActive)" >
-            <span class="material-symbols-outlined text-[20px]!">{{ item.icon }}</span>
-            @if (!sidebarService.collapsed()){
-                <span class="font-medium text-sm">{{ item.label }}</span>
-            }
-        </a>
-        }
-    </nav>
-    <div class="px-4 border-t border-outline/20 pt-6 w-full">
-        <a class="footer-sidebar" [class.collapsed]="sidebarService.collapsed()" routerLink="inicio">
-            <span class="material-symbols-outlined text-[20px]!">help</span>
-            @if(!sidebarService.collapsed()){
-                <span class="font-medium text-sm">Soporte</span>
-            }
-        </a>
-        <a class="footer-sidebar" [class.collapsed]="sidebarService.collapsed()" routerLink="inicio">
-            <span class="material-symbols-outlined text-[20px]!">settings</span>
-            @if(!sidebarService.collapsed()){
-                <span class="font-medium text-sm">Configuración</span>
-            }
-        </a>
-        <a class="footer-sidebar cursor-pointer" [class.collapsed]="sidebarService.collapsed()" (click)="cerrarSesion()" >
-            <span class="material-symbols-outlined  text-[20px]!">logout</span>
-            @if(!sidebarService.collapsed()){
-                <span class="font-medium text-sm">Cerrar sesión</span>
-            }
-        </a>
-    </div>
+  </nav>
+
+  <div class="px-3 border-t border-outline-variant/40 pt-4 space-y-1 w-full">
+    <button
+      type="button"
+      class="footer-sidebar w-full cursor-pointer"
+      [class.collapsed]="sidebarService.collapsed()"
+      (click)="openSupport()"
+    >
+      <span class="material-symbols-outlined text-[20px]!" aria-hidden="true">help</span>
+      @if (!sidebarService.collapsed()) {
+        <span class="font-medium text-sm">Soporte</span>
+      }
+    </button>
+    <button
+      type="button"
+      class="footer-sidebar w-full cursor-pointer"
+      [class.collapsed]="sidebarService.collapsed()"
+      (click)="openSettings()"
+    >
+      <span class="material-symbols-outlined text-[20px]!" aria-hidden="true">settings</span>
+      @if (!sidebarService.collapsed()) {
+        <span class="font-medium text-sm">Configuración</span>
+      }
+    </button>
+    <button
+      type="button"
+      class="footer-sidebar w-full cursor-pointer text-secondary hover:bg-secondary-container/45!"
+      [class.collapsed]="sidebarService.collapsed()"
+      (click)="cerrarSesion()"
+    >
+      <span class="material-symbols-outlined text-[20px]!" aria-hidden="true">logout</span>
+      @if (!sidebarService.collapsed()) {
+        <span class="font-semibold text-sm">Cerrar sesión</span>
+      }
+    </button>
+  </div>
 </aside>

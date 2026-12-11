@@ -21,11 +21,24 @@ import { TrendsAside } from './ui/trends-aside/trends-aside';
   styleUrl: './social.css',
 })
 export class Social {
+  readonly mostrarFiltros = signal(false);
   readonly activeTab = signal<SocialFeedTab>('for-you');
   readonly searchQuery = signal('');
   readonly posts = signal<SocialPost[]>(INITIAL_SOCIAL_POSTS);
   readonly authorities = signal<SocialAuthorityItem[]>(INITIAL_SOCIAL_AUTHORITIES);
   readonly trends = INITIAL_SOCIAL_TRENDS;
+
+  readonly activeFiltersCount = computed(() => {
+    let count = 0;
+    if (this.activeTab() !== 'for-you') count++;
+    if (this.searchQuery().trim().length > 0) count++;
+    return count;
+  });
+
+  clearFilters(): void {
+    this.activeTab.set('for-you');
+    this.searchQuery.set('');
+  }
 
   readonly filteredPosts = computed(() => {
     const tab = this.activeTab();

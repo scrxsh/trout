@@ -21,6 +21,6 @@ describe('AlertCard', () => {
     expect(el.classList.contains('block')).toBe(true);
     expect(el.textContent).toContain('Brote respiratorio');
     expect(el.textContent).toContain('Critica');
-    expect(el.querySelector('div')?.className).toContain('border-[#f73e44]');
+    expect(el.querySelector('article')?.className).toContain('border-l-status-critical');
   });
 });

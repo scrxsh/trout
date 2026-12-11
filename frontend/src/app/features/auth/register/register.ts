@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators,} from '@angular/forms';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/services/auth.service';
+import { DemoTourService } from '@core/tour/demo-tour.service';
+import { AuthQuickPreferences } from '../ui/auth-quick-preferences/auth-quick-preferences';
 
 const EMAIL_PATTERN = /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/;
 const PASSWORD_PATTERN = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,16}$/;
@@ -18,7 +26,7 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthQuickPreferences],
   templateUrl: './register.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './register.css',
@@ -28,9 +36,12 @@ export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly demoTour = inject(DemoTourService);
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
+  readonly showPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
 
   readonly registerForm = this.fb.group(
     {
@@ -44,6 +55,47 @@ export class Register {
     },
     { validators: passwordsMatchValidator },
   );
+
+  private readonly passwordValue = toSignal(this.registerForm.controls.password.valueChanges, {
+    initialValue: '',
+  });
+
+  readonly passwordChecks = computed(() => {
+    const val = this.passwordValue();
+    return [
+      { id: 'length', label: '8–16 caracteres', met: val.length >= 8 && val.length <= 16 },
+      { id: 'upper', label: 'Una mayúscula', met: /[A-Z]/.test(val) },
+      { id: 'lower', label: 'Una minúscula', met: /[a-z]/.test(val) },
+      { id: 'number', label: 'Un número', met: /\d/.test(val) },
+    ];
+  });
+
+  readonly passwordStrength = computed(() => {
+    const val = this.passwordValue();
+    const passed = this.passwordChecks().filter((c) => c.met).length;
+    if (!val) {
+      return { passed: 0, label: 'Sin definir', widthPct: '0%', barClass: 'bg-outline-variant' };
+    }
+    if (passed <= 2) {
+      return { passed, label: 'Débil', widthPct: '35%', barClass: 'bg-status-critical' };
+    }
+    if (passed === 3) {
+      return { passed, label: 'Media', widthPct: '70%', barClass: 'bg-status-warning' };
+    }
+    return { passed, label: 'Fuerte', widthPct: '100%', barClass: 'bg-status-success' };
+  });
+
+  togglePassword(): void {
+    this.showPassword.update((v) => !v);
+  }
+
+  toggleConfirmPassword(): void {
+    this.showConfirmPassword.update((v) => !v);
+  }
+
+  iniciarTour(): void {
+    void this.demoTour.startForRoute('register');
+  }
 
   onSubmit(): void {
     if (this.registerForm.invalid || this.isLoading()) {

@@ -1,62 +1,122 @@
-<section class="mb-11 bg-surface/55 p-8 rounded-2xl shadow-floating select-none">
-  <h2 class="text-3xl font-bold text-primary mb-8">Indicadores clave</h2>
+<section
+  aria-labelledby="home-insights-title"
+  class="m3-card p-6 sm:p-8 space-y-6"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="home-insights-title" class="text-xl sm:text-2xl font-bold text-on-surface">
+      Indicadores clave
+    </h2>
+    <a
+      routerLink="/dashboard"
+      class="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1 transition-colors"
+    >
+      <span>Explorar analítica</span>
+      <span class="material-symbols-outlined text-sm!" aria-hidden="true">arrow_forward</span>
+    </a>
+  </div>
+
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="bg-surface/80 rounded-2xl p-8 shadow-card flex flex-col items-center text-center">
-      <h3 class="text-lg font-bold text-primary w-full mb-6">Pacientes cubiertos</h3>
-      <div class="w-48 h-48 relative mb-4">
-        @if(isBrowser){
+    <!-- Tarjeta 1: Doughnut -->
+    <div class="bg-surface-container-low/80 rounded-xl p-5 sm:p-6 border border-outline-variant/45 flex flex-col items-center text-center">
+      <h3 class="text-base sm:text-lg font-bold text-primary w-full mb-4">Pacientes cubiertos</h3>
+      <div class="w-44 h-44 relative mb-4">
+        @if (isBrowser) {
           <canvas
             baseChart
             [data]="doughnutData"
             [options]="chartOptions()"
-            [type]="doughnutChartType">
-          </canvas>
+            [type]="doughnutChartType"
+          ></canvas>
         }
       </div>
-      <h4 class="font-bold text-text mb-1">Total de pacientes</h4>
-      <p class="text-sm text-on-background/70">Basados en los registros recientes de la plataforma.</p>
+      <h4 class="text-sm font-bold text-on-surface mb-1">Total de pacientes</h4>
+      <p class="text-xs text-on-surface-variant">Basados en los registros recientes de la plataforma.</p>
     </div>
 
-    <div class="bg-surface/80 rounded-2xl p-8 shadow-card flex flex-col relative overflow-hidden">
-      <div class="flex justify-between items-start mb-4">
-        <h3 class="text-lg font-bold text-primary">Enfermedades monitoreadas</h3>
-        <span class="material-symbols-outlined text-secondary text-4xl! font-extrabold! opacity-80">coronavirus</span>
+    <!-- Tarjeta 2: Enfermedades -->
+    <div class="bg-surface-container-low/80 rounded-xl p-5 sm:p-6 border border-outline-variant/45 flex flex-col justify-between gap-4">
+      <div class="space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="text-base sm:text-lg font-bold text-primary leading-snug">
+            Enfermedades monitoreadas
+          </h3>
+          <div class="size-10 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-2xl!" aria-hidden="true">coronavirus</span>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-on-surface-variant">
+          Eventos bajo observación prioritaria en las últimas semanas.
+        </p>
+
+        <div class="flex flex-wrap gap-1.5">
+          @for (enfermedad of enfermedades; track enfermedad) {
+            <span
+              class="text-[11px] font-bold px-2.5 py-1 rounded-full"
+              [class]="
+                $index % 2 === 0
+                  ? 'bg-primary-container/75 text-on-primary-container'
+                  : 'bg-secondary-container/70 text-on-secondary-container'
+              "
+            >
+              {{ enfermedad }}
+            </span>
+          }
+        </div>
       </div>
-      <p class="text-sm font-semibold text-on-background mb-6">Enfermedades en observación en las últimas semanas</p>
-      <div class="flex flex-wrap gap-2 mb-8">
-        @for(enfermedad of enfermedades; track enfermedad){
-          <span
-                class="text-xs font-semibold px-3 py-1 rounded-full"
-                [class]="($index % 2 === 0) ? 'bg-secondary text-on-secondary' : 'bg-primary text-on-primary'">
-                {{enfermedad}}
-          </span>
-        }
+
+      <div class="pt-3 border-t border-outline-variant/25 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-on-surface-variant">Fuente: Datos Abiertos de Colombia</span>
+        <a
+          routerLink="/tendencias"
+          class="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1 transition-colors shrink-0"
+        >
+          <span>Ver más</span>
+          <span class="material-symbols-outlined text-sm!" aria-hidden="true">arrow_forward</span>
+        </a>
       </div>
-      <p class="text-on-background/70 text-xs mb-2.5">Información recolectada de Datos Abiertos de Colombia</p>
-      <button class="text-sm font-bold text-primary hover:text-secondary transition-colors mt-auto flex items-center group cursor-pointer" routerLink="/tendencias">
-          Ver más <span class="material-symbols-outlined ml-2 group-hover:translate-x-1 transition-transform text-base">arrow_forward</span>
-      </button>
     </div>
 
-    <div class="bg-surface/80 rounded-card p-8 shadow-card flex flex-col">
-      <div class="flex justify-between items-start mb-4">
-        <h3 class="text-lg font-bold text-primary">Próximos eventos</h3>
-        <span class="material-symbols-outlined text-secondary text-4xl! font-extrabold! opacity-80">calendar_clock</span>
+    <!-- Tarjeta 3: Agenda -->
+    <div class="bg-surface-container-low/80 rounded-xl p-5 sm:p-6 border border-outline-variant/45 flex flex-col justify-between gap-4">
+      <div class="space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="text-base sm:text-lg font-bold text-primary leading-snug">Próximos eventos</h3>
+          <div class="size-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-2xl!" aria-hidden="true">calendar_clock</span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          @for (event of featuredEvents; track event.id) {
+            <div class="flex items-center gap-3">
+              <div class="bg-surface rounded-xl text-center min-w-12 overflow-hidden border border-outline-variant/45 shrink-0">
+                <div class="bg-primary text-on-primary text-[10px] font-bold py-0.5 uppercase tracking-wider">
+                  {{ event.date | date: 'MMM' }}
+                </div>
+                <div class="text-sm font-extrabold text-on-surface py-1 tabular-nums">
+                  {{ event.date | date: 'd' }}
+                </div>
+              </div>
+              <h4 class="text-xs sm:text-sm font-semibold text-on-surface leading-snug">
+                {{ event.description }}
+              </h4>
+            </div>
+          }
+        </div>
       </div>
-    <div class="space-y-5 grow">
-      @for(event of featuredEvents; track event.id){
-        <div class="flex items-start gap-4">
-          <div class="bg-blue-50 rounded text-center min-w-[3rem] overflow-hidden border border-blue-100">
-          <div class="bg-primary text-white text-[10px] font-bold py-0.5 uppercase tracking-wider flex items-center justify-center"><span class="material-symbols-outlined text-[11px]! mr-1">calendar_add_on</span>{{event.date | date: 'MMM'}}</div>
-          <div class="text-lg font-bold text-primary py-1">{{event.date | date: 'd'}}</div>
-        </div>
-          <h4 class="font-semibold text-sm mb-0.5">{{event.description}}</h4>
-        </div>
-      }
-    </div>
-      <a class="text-sm font-bold text-primary hover:text-secondary transition-colors mt-6 flex items-center group" href="https://hospitalregionalchiquinquira.gov.co/atencion-ciudadano/calendario/" target="_blank">
-        Ver calendario completo <span class="material-symbols-outlined ml-2 group-hover:translate-x-1 transition-transform text-base">arrow_forward</span>
-      </a>
+
+      <div class="pt-3 border-t border-outline-variant/25">
+        <a
+          class="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1 transition-colors"
+          href="https://hospitalregionalchiquinquira.gov.co/atencion-ciudadano/calendario/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Ver calendario completo</span>
+          <span class="material-symbols-outlined text-sm!" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>

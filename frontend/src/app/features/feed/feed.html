@@ -1,19 +1,106 @@
-<!--HERO-->
-<section class="w-full bg-surface px-10 py-20 relative overflow-hidden flex flex-col justify-center rounded-2xl shadow-[0_12px_48px_rgba(27,27,27,0.04)]">
-  <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-  <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-secondary-container/5 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/4 pointer-events-none"></div>
-  <div class="relative max-w-4xl z-10">
-    <span class="text-tertiary font-label uppercase tracking-[0.2em] text-xs font-bold mb-6 block">Últimas noticias</span>
-      <h1 class="text-6xl font-display font-bold text-on-surface tracking-tight leading-[1.1] mb-6">Feed<span class="text-primary"> Epidemiológico</span></h1>
-    <p class="text-xl text-on-surface-variant leading-[1.6] max-w-2xl">Mantente al tanto de las últimas novedades sobre salud mundial, los informes sobre brotes activos y las investigaciones clínicas en curso, gracias a fuentes comunitarias confiables.</p>
-  </div>
-</section>
+<section aria-labelledby="editorial-feed-title" class="space-y-6 mt-4 sm:mt-6">
+  <!-- Cabecera Material Design 3 -->
+  <header data-tour="feed-header" class="m3-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="size-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-2xl!" aria-hidden="true">newspaper</span>
+      </div>
+      <div>
+        <h1 id="editorial-feed-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">
+          Feed Epidemiológico
+        </h1>
+        <p class="text-xs sm:text-sm text-on-surface-variant">
+          Boletines sanitarios, notas de prevención y comunicados oficiales de Chiquinquirá.
+        </p>
+      </div>
+    </div>
 
-<section class="w-full px-10 -mt-8 relative z-20">
-<!-- Grid de Noticias -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-    @for (noticia of noticias(); track noticia.id){
-      <app-news-card [noticia]="noticia" [highlight]="$index % 2 !== 0" />
+    @if (orderedNoticias().length > 0) {
+      <span class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/45 text-xs font-semibold text-on-surface tabular-nums">
+        <span class="size-2 rounded-full bg-primary" aria-hidden="true"></span>
+        <span>{{ orderedNoticias().length }} boletines</span>
+      </span>
     }
-  </div>
+  </header>
+
+  @if (isLoading()) {
+    <app-skeleton-loader variant="news-hero" label="Cargando noticias" />
+  } @else if (error()) {
+    <div
+      role="alert"
+      class="m3-card p-6 sm:p-8 border-error/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+    >
+      <div class="flex items-start gap-3">
+        <span class="material-symbols-outlined text-error text-2xl! shrink-0" aria-hidden="true">error</span>
+        <div class="space-y-1">
+          <p class="text-sm sm:text-base font-semibold text-on-surface">{{ error() }}</p>
+          <p class="text-xs text-on-surface-variant">Verifica tu conexión o vuelve a intentarlo en unos segundos.</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        (click)="recargar()"
+        class="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold tracking-wide hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+      >
+        Reintentar
+      </button>
+    </div>
+  } @else if (featuredNoticia(); as hero) {
+    <!-- Bloque editorial principal -->
+    <div data-tour="feed-featured" class="m3-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div [class]="secondaryNoticias().length > 0 ? 'lg:col-span-6' : 'lg:col-span-12'">
+        <app-news-card [noticia]="hero" variant="hero" />
+      </div>
+
+      @if (secondaryNoticias().length > 0) {
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          @for (noticia of secondaryNoticias(); track noticia.id) {
+            <app-news-card
+              [noticia]="noticia"
+              variant="editorial"
+              [highlight]="$index === 3"
+            />
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Sección adicional sin contenedor anidado innecesario -->
+    @if (moreNoticias().length > 0) {
+      <section data-tour="feed-more" aria-labelledby="more-news-title" class="space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 bg-secondary rounded-xs inline-block" aria-hidden="true"></span>
+            <h2 id="more-news-title" class="text-lg sm:text-xl font-bold text-on-surface tracking-tight">
+              Más noticias
+            </h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-semibold tabular-nums">
+            {{ moreNoticias().length }} adicionales
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+          @for (noticia of moreNoticias(); track noticia.id) {
+            <app-news-card [noticia]="noticia" variant="compact" />
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="m3-card p-8 sm:p-10 text-center space-y-4">
+      <span class="material-symbols-outlined text-4xl! text-primary/60" aria-hidden="true">newspaper</span>
+      <div class="space-y-1">
+        <h2 class="text-lg font-bold text-on-surface">Sin noticias publicadas</h2>
+        <p class="text-sm text-on-surface-variant">Aún no hay boletines epidemiológicos disponibles en el feed.</p>
+      </div>
+      <button
+        type="button"
+        (click)="recargar()"
+        class="px-5 py-2.5 rounded-xl bg-primary-container text-on-primary-container text-xs font-bold tracking-wide hover:opacity-90 transition-opacity cursor-pointer"
+      >
+        Actualizar
+      </button>
+    </div>
+  }
 </section>

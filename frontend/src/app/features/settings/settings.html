@@ -1,0 +1,364 @@
+<dialog
+  #dialogEl
+  closedby="any"
+  aria-labelledby="settings-page-title"
+  (cancel)="onDialogCancel($event)"
+  (close)="onDialogClose()"
+  (click)="onDialogClick($event)"
+  class="m3-modal-dialog w-full max-w-lg settings-modal-anim"
+>
+  <!-- Cabecera sobria M3 -->
+  <header class="shrink-0 bg-surface border-b border-outline-variant/35 px-5 py-3.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="size-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">settings</span>
+      </div>
+      <div class="flex items-baseline gap-1.5 min-w-0">
+        <h2
+          id="settings-page-title"
+          class="text-sm sm:text-base font-extrabold text-on-surface tracking-tight truncate"
+        >
+          Configuración
+        </h2>
+        <span class="text-xs font-semibold text-on-surface-variant truncate">· {{ activeSectionLabel() }}</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      aria-label="Cerrar configuración"
+      title="Cerrar"
+      (click)="close()"
+      class="size-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer shrink-0"
+    >
+      <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">close</span>
+    </button>
+  </header>
+
+  <!-- Barra Material 3 solo iconos -->
+  <app-settings-nav
+    [activeSection]="activeSection()"
+    (sectionChange)="activeSection.set($event)"
+  />
+
+  <!-- Cuerpo limpio sin tarjetas anidadas -->
+  <div class="flex-1 overflow-y-auto bg-surface p-4 sm:p-5">
+    @if (activeSection() === 'appearance') {
+      <div class="space-y-4 tab-panel-anim">
+        <!-- 1. Tema -->
+        <section aria-label="Tema" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-primary">Tema</span>
+            <span class="text-[11px] font-medium text-on-surface-variant">Brillo y contraste base</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 bg-surface-container-low p-1 rounded-xl border border-outline-variant/40">
+            <button
+              type="button"
+              [attr.aria-pressed]="prefs.lightingMode() === 'light'"
+              (click)="selectLighting('light')"
+              class="py-1.5 px-2 rounded-lg text-[11px] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer"
+              [class]="
+                prefs.lightingMode() === 'light'
+                  ? 'bg-primary text-on-primary font-bold shadow-xs'
+                  : 'text-on-surface-variant font-semibold hover:text-on-surface hover:bg-surface-container'
+              "
+            >
+              <span class="material-symbols-outlined text-[15px]!" aria-hidden="true">light_mode</span>
+              <span>Claro</span>
+            </button>
+
+            <button
+              type="button"
+              [attr.aria-pressed]="prefs.lightingMode() === 'dark'"
+              (click)="selectLighting('dark')"
+              class="py-1.5 px-2 rounded-lg text-[11px] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer"
+              [class]="
+                prefs.lightingMode() === 'dark'
+                  ? 'bg-primary text-on-primary font-bold shadow-xs'
+                  : 'text-on-surface-variant font-semibold hover:text-on-surface hover:bg-surface-container'
+              "
+            >
+              <span class="material-symbols-outlined text-[15px]!" aria-hidden="true">dark_mode</span>
+              <span>Oscuro</span>
+            </button>
+
+            <button
+              type="button"
+              [attr.aria-pressed]="prefs.lightingMode() === 'high-contrast'"
+              (click)="selectLighting('high-contrast')"
+              class="py-1.5 px-1.5 rounded-lg text-[11px] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+              [class]="
+                prefs.lightingMode() === 'high-contrast'
+                  ? 'bg-primary text-on-primary font-bold shadow-xs'
+                  : 'text-on-surface-variant font-semibold hover:text-on-surface hover:bg-surface-container'
+              "
+            >
+              <span class="material-symbols-outlined text-[15px]!" aria-hidden="true">contrast</span>
+              <span>Alto contraste</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Densidad y Texto -->
+        <section aria-label="Densidad y tamaño de texto" class="pt-3 border-t border-outline-variant/25 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-on-surface">Densidad</span>
+            <div class="inline-flex p-0.5 bg-surface-container-low rounded-xl border border-outline-variant/40 gap-0.5">
+              @for (opt of densityOptions; track opt.id) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="prefs.density() === opt.id"
+                  (click)="prefs.setDensity(opt.id)"
+                  class="px-2.5 py-1 rounded-lg text-[11px] transition-colors cursor-pointer"
+                  [class]="
+                    prefs.density() === opt.id
+                      ? 'font-bold text-on-primary bg-primary shadow-xs'
+                      : 'font-medium text-on-surface-variant hover:text-on-surface'
+                  "
+                >
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-on-surface">Texto</span>
+            <div class="inline-flex p-0.5 bg-surface-container-low rounded-xl border border-outline-variant/40 gap-0.5">
+              @for (opt of fontScaleOptions; track opt.px) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="prefs.fontScale() === opt.px"
+                  (click)="prefs.setFontScale(opt.px)"
+                  class="px-2.5 py-1 rounded-lg text-[11px] transition-colors cursor-pointer tabular-nums"
+                  [class]="
+                    prefs.fontScale() === opt.px
+                      ? 'font-bold text-on-primary bg-primary shadow-xs'
+                      : 'font-medium text-on-surface-variant hover:text-on-surface'
+                  "
+                >
+                  {{ opt.px }}px
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Color -->
+        <section aria-label="Colores de interfaz" class="pt-3 border-t border-outline-variant/25 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-primary">Color</span>
+            <button
+              type="button"
+              (click)="prefs.restorePaletteDefaults()"
+              class="text-[11px] font-semibold text-primary hover:underline transition-colors cursor-pointer"
+            >
+              Restaurar
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <!-- Principal -->
+            <div class="flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/35">
+              <span class="text-[11px] font-semibold text-on-surface-variant w-20 shrink-0">Principal</span>
+              <div class="flex items-center gap-1.5">
+                @for (preset of primaryPresets; track preset.hex) {
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Color principal ' + preset.name"
+                    [attr.aria-pressed]="prefs.primaryColor() === preset.hex"
+                    [title]="preset.name"
+                    (click)="prefs.setPrimaryColor(preset.hex)"
+                    class="size-5 rounded-full transition-transform duration-150 hover:scale-110 cursor-pointer"
+                    [style.background-color]="preset.hex"
+                    [class]="
+                      prefs.primaryColor() === preset.hex
+                        ? 'ring-2 ring-offset-2 ring-offset-surface-container-low ring-primary'
+                        : 'opacity-85 hover:opacity-100'
+                    "
+                  ></button>
+                }
+              </div>
+              <span class="ml-auto text-[11px] font-medium text-on-surface truncate">
+                {{ selectedPrimaryPreset().name }}
+              </span>
+            </div>
+
+            <!-- Secundario -->
+            <div class="flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/35">
+              <span class="text-[11px] font-semibold text-on-surface-variant w-20 shrink-0">Secundario</span>
+              <div class="flex items-center gap-1.5">
+                @for (preset of secondaryPresets; track preset.hex) {
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Color secundario ' + preset.name"
+                    [attr.aria-pressed]="prefs.secondaryColor() === preset.hex"
+                    [title]="preset.name"
+                    (click)="prefs.setSecondaryColor(preset.hex)"
+                    class="size-5 rounded-full transition-transform duration-150 hover:scale-110 cursor-pointer"
+                    [style.background-color]="preset.hex"
+                    [class]="
+                      prefs.secondaryColor() === preset.hex
+                        ? 'ring-2 ring-offset-2 ring-offset-surface-container-low ring-secondary'
+                        : 'opacity-85 hover:opacity-100'
+                    "
+                  ></button>
+                }
+              </div>
+              <span class="ml-auto text-[11px] font-medium text-on-surface truncate">
+                {{ selectedSecondaryPreset().name }}
+              </span>
+            </div>
+
+            <!-- Acento -->
+            <div class="flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/35">
+              <span class="text-[11px] font-semibold text-on-surface-variant w-20 shrink-0">Acento</span>
+              <div class="flex items-center gap-1.5">
+                @for (preset of accentPresets; track preset.hex) {
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Color de acento ' + preset.name"
+                    [attr.aria-pressed]="prefs.accentColor() === preset.hex"
+                    [title]="preset.name"
+                    (click)="prefs.setAccentColor(preset.hex)"
+                    class="size-5 rounded-full transition-transform duration-150 hover:scale-110 cursor-pointer"
+                    [style.background-color]="preset.hex"
+                    [class]="
+                      prefs.accentColor() === preset.hex
+                        ? 'ring-2 ring-offset-2 ring-offset-surface-container-low ring-tertiary'
+                        : 'opacity-85 hover:opacity-100'
+                    "
+                  ></button>
+                }
+              </div>
+              <span class="ml-auto text-[11px] font-medium text-on-surface truncate">
+                {{ selectedAccentPreset().name }}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Accesibilidad -->
+        <section aria-label="Accesibilidad" class="pt-3 border-t border-outline-variant/25 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="color-vision-select" class="text-xs font-bold text-on-surface shrink-0">
+              Daltonismo
+            </label>
+
+            <div class="flex items-center gap-2 min-w-0">
+              <select
+                id="color-vision-select"
+                [value]="prefs.colorVision()"
+                (change)="onColorVisionChange($event)"
+                class="text-base sm:text-xs font-medium bg-surface-container-low border border-outline-variant/55 rounded-xl px-2.5 py-1.5 text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 max-w-44 truncate"
+              >
+                @for (option of colorVisionOptions; track option.id) {
+                  <option [value]="option.id" class="bg-surface text-on-surface">
+                    {{ option.label }}
+                  </option>
+                }
+              </select>
+              <div class="hidden sm:flex items-center gap-1 shrink-0" [title]="selectedColorVision().badge">
+                <span class="size-2.5 rounded-full" [style.background-color]="selectedColorVision().sampleColors.alert"></span>
+                <span class="size-2.5 rounded-full" [style.background-color]="selectedColorVision().sampleColors.warning"></span>
+                <span class="size-2.5 rounded-full" [style.background-color]="selectedColorVision().sampleColors.safe"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <label for="contrast-ratio-slider" class="text-xs font-bold text-on-surface shrink-0">
+              Contraste
+            </label>
+            <input
+              id="contrast-ratio-slider"
+              type="range"
+              min="4.5"
+              max="14"
+              step="0.1"
+              [value]="prefs.contrastRatio()"
+              [attr.aria-valuetext]="prefs.contrastRatio() + ' a 1'"
+              (input)="onContrastRangeChange($event)"
+              class="flex-1 accent-primary cursor-pointer h-1.5 bg-outline-variant/40 rounded-lg"
+            />
+            <span class="text-[11px] font-mono font-bold text-primary tabular-nums w-11 text-right shrink-0">
+              {{ prefs.contrastRatio() }}:1
+            </span>
+          </div>
+        </section>
+      </div>
+    } @else if (plannedSection(); as current) {
+      @for (section of [current]; track section.id) {
+        <section aria-labelledby="planned-section-title" class="space-y-3 tab-panel-anim">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-outline-variant/30">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="size-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">{{ section.icon }}</span>
+              </div>
+              <h3 id="planned-section-title" class="text-sm font-bold text-on-surface truncate">
+                {{ section.title }}
+              </h3>
+            </div>
+
+            <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container text-[11px] font-bold shrink-0">
+              Próximamente
+            </span>
+          </div>
+
+          <ul class="space-y-1.5">
+            @for (item of section.capabilities; track item) {
+              <li class="flex items-start gap-2 text-xs text-on-surface bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant/35">
+                <span class="material-symbols-outlined text-primary text-[16px]! shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                <span class="leading-snug">{{ item }}</span>
+              </li>
+            }
+          </ul>
+
+          <div class="flex justify-end pt-1">
+            <button
+              type="button"
+              (click)="activeSection.set('appearance')"
+              class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[16px]!" aria-hidden="true">palette</span>
+              <span>Volver a Apariencia</span>
+            </button>
+          </div>
+        </section>
+      }
+    }
+  </div>
+
+  <!-- Pie compacto fijo -->
+  <footer class="shrink-0 bg-surface-container-low/70 border-t border-outline-variant/35 px-4 py-3 flex items-center justify-between gap-2">
+    <div class="min-w-0" role="status" aria-live="polite">
+      @if (prefs.savedFeedback()) {
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-status-success-container text-on-status-success-container text-[11px] font-bold tab-panel-anim">
+          <span class="material-symbols-outlined text-xs!" aria-hidden="true">check_circle</span>
+          <span>Guardado.</span>
+        </span>
+      }
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        (click)="prefs.resetAll()"
+        class="px-3 py-1.5 text-xs font-semibold text-on-surface bg-surface border border-outline-variant/60 hover:bg-surface-container rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[15px]!" aria-hidden="true">restart_alt</span>
+        <span>Restablecer</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="prefs.save()"
+        class="px-3.5 py-1.5 text-xs font-bold text-on-primary bg-primary hover:opacity-90 rounded-lg transition-opacity inline-flex items-center gap-1 cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[15px]!" aria-hidden="true">check</span>
+        <span>Guardar</span>
+      </button>
+    </div>
+  </footer>
+</dialog>

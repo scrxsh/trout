@@ -1,0 +1,150 @@
+/* =============================================
+   Driver.js Material Design 3 Theme (Trout)
+   ============================================= */
+
+.driver-popover.trout-driver-popover {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-floating);
+  min-width: 270px;
+  max-width: 340px;
+  padding: 1.125rem;
+  font-family: var(--font-body);
+}
+
+.driver-popover.trout-driver-popover .driver-popover-title {
+  font-family: var(--font-headline);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--color-on-surface);
+  letter-spacing: -0.01em;
+  padding-right: 1.75rem;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-description {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-on-surface-variant);
+  margin-top: 0.45rem;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-close-btn {
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  color: var(--color-outline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-close-btn:hover,
+.driver-popover.trout-driver-popover .driver-popover-close-btn:focus-visible {
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+}
+
+.driver-popover.trout-driver-popover .driver-popover-footer {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-outline-variant) 45%, transparent);
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-progress-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-on-primary-container);
+  background-color: var(--color-primary-container);
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-navigation-btns {
+  gap: 0.4rem;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-navigation-btns button + button {
+  margin-left: 0;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-prev-btn {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.75rem;
+  padding: 0.42rem 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-shadow: none;
+  transition: background-color 160ms ease;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-prev-btn:hover {
+  background-color: var(--color-surface-container);
+}
+
+.driver-popover.trout-driver-popover .driver-popover-next-btn {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 0.75rem;
+  padding: 0.42rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-shadow: none;
+  transition: opacity 160ms ease;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-next-btn:hover {
+  opacity: 0.92;
+}
+
+.driver-popover.trout-driver-popover button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.driver-popover.trout-driver-popover .driver-popover-arrow-side-left {
+  border-left-color: var(--color-surface);
+}
+
+.driver-popover.trout-driver-popover .driver-popover-arrow-side-right {
+  border-right-color: var(--color-surface);
+}
+
+.driver-popover.trout-driver-popover .driver-popover-arrow-side-top {
+  border-top-color: var(--color-surface);
+}
+
+.driver-popover.trout-driver-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--color-surface);
+}
+
+/* Alto contraste */
+.high-contrast .driver-popover.trout-driver-popover {
+  border: 2px solid var(--color-primary);
+}
+
+.high-contrast .driver-popover.trout-driver-popover .driver-popover-prev-btn,
+.high-contrast .driver-popover.trout-driver-popover .driver-popover-next-btn {
+  border-width: 2px;
+}
+
+/* Movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .driver-fade .driver-overlay,
+  .driver-fade .driver-popover,
+  .driver-popover.trout-driver-popover button {
+    animation: none !important;
+    transition: none !important;
+  }
+}

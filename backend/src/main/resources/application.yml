@@ -23,3 +23,10 @@ app:
   jwt:
     issuer: ${JWT_ISSUER:trout-backend}
     expiration-ms: ${JWT_EXPIRATION_MS:604800000}
+  weather:
+    base-url: ${WEATHER_API_URL:https://api.open-meteo.com}
+    latitude: ${WEATHER_LATITUDE:5.6186}
+    longitude: ${WEATHER_LONGITUDE:-73.8164}
+    timezone: ${WEATHER_TIMEZONE:America/Bogota}
+    location-name: ${WEATHER_LOCATION_NAME:Chiquinquirá, Colombia}
+    cache-ttl-ms: ${WEATHER_CACHE_TTL_MS:600000}

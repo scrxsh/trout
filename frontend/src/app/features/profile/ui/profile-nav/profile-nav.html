@@ -1,0 +1,28 @@
+<nav
+  aria-label="Secciones de perfil"
+  class="shrink-0 bg-surface border-b border-outline-variant/20 px-3 sm:px-4"
+>
+  <div role="tablist" class="flex items-center justify-center gap-2 py-2">
+    @for (item of items; track item.id) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeSection() === item.id"
+        [attr.aria-label]="item.label"
+        [title]="item.label"
+        (click)="selectSection(item.id)"
+        class="group relative size-10 inline-flex items-center justify-center rounded-full transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+        [class]="
+          activeSection() === item.id
+            ? 'bg-primary-container text-on-primary-container shadow-xs scale-105 after:content-[\'\'] after:absolute after:inset-x-2.5 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-primary'
+            : 'text-outline hover:text-on-surface hover:bg-surface-container active:scale-95'
+        "
+      >
+        <span
+          class="material-symbols-outlined text-[20px]! leading-none transition-transform duration-200 group-hover:scale-105"
+          aria-hidden="true"
+        >{{ item.icon }}</span>
+      </button>
+    }
+  </div>
+</nav>

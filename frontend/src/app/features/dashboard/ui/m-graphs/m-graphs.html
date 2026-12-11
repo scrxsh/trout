@@ -1,10 +1,10 @@
 <div class="w-full pt-2 mb-2">
-  @if(isBrowser){
+  @if (isBrowser) {
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
-      <app-chart-card id="barras" class="chart-tall" title="Matriz de Vulnerabilidad">
+      <app-chart-card id="radar" class="chart-tall" title="Matriz de Vulnerabilidad">
         <canvas
           baseChart
-          [data]="radarChartData"
+          [data]="radarChartData()"
           [options]="radarOptions()"
           [type]="radarChartType"
         ></canvas>
@@ -16,11 +16,11 @@
         id="dona"
         class="chart-tall"
         title="Clasificación de los casos"
-        subtitle="Número de posibles casos de enfermedades virales y bacterianas."
+        subtitle="Distribución estimada según el período y barrio seleccionados."
       >
         <canvas
           baseChart
-          [data]="dChartData"
+          [data]="dChartData()"
           [options]="dOptions()"
           [plugins]="chartPlugins"
           [type]="dChartType"

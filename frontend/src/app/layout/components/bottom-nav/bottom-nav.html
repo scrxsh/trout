@@ -1,0 +1,99 @@
+@if (moreOpen()) {
+  <div
+    class="bottom-sheet-backdrop sheet-backdrop-anim"
+    aria-hidden="true"
+    (click)="closeMore()"
+  ></div>
+
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Más secciones"
+    class="bottom-sheet-panel sheet-panel-anim"
+  >
+    <div class="w-10 h-1 rounded-full bg-outline-variant/60 mx-auto mb-3"></div>
+
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-bold text-on-surface tracking-tight">Más secciones</h2>
+      <button
+        type="button"
+        aria-label="Cerrar menú"
+        class="size-8 rounded-full flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors cursor-pointer"
+        (click)="closeMore()"
+      >
+        <span class="material-symbols-outlined text-[20px]!">close</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      @for (item of secondaryItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive
+          #rla="routerLinkActive"
+          class="bottom-sheet-tile"
+          [class.is-active]="rla.isActive"
+          (click)="closeMore()"
+        >
+          <span class="material-symbols-outlined text-[24px]!">{{ item.icon }}</span>
+          <span class="text-xs font-medium text-center leading-tight">{{ item.label }}</span>
+        </a>
+      }
+    </div>
+
+    <div class="mt-4 pt-3.5 border-t border-outline-variant/30 grid grid-cols-3 gap-2">
+      <button type="button" class="bottom-sheet-action" (click)="openSupport()">
+        <span class="material-symbols-outlined text-[18px]!">help</span>
+        <span>Soporte</span>
+      </button>
+      <button type="button" class="bottom-sheet-action" (click)="openSettings()">
+        <span class="material-symbols-outlined text-[18px]!">settings</span>
+        <span>Ajustes</span>
+      </button>
+      <button
+        type="button"
+        class="bottom-sheet-action text-secondary!"
+        (click)="cerrarSesion()"
+      >
+        <span class="material-symbols-outlined text-[18px]!">logout</span>
+        <span>Salir</span>
+      </button>
+    </div>
+  </div>
+}
+
+<nav aria-label="Navegación principal móvil" class="bottom-nav-bar">
+  <div class="grid grid-cols-5 h-16 max-w-lg mx-auto">
+    @for (item of primaryItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive
+        #rla="routerLinkActive"
+        class="bottom-nav-item"
+        [class.is-active]="rla.isActive"
+        (click)="closeMore()"
+      >
+        <span class="bottom-nav-pill">
+          <span class="material-symbols-outlined text-[22px]!">{{ item.icon }}</span>
+        </span>
+        <span class="bottom-nav-label">{{ item.mobileLabel }}</span>
+      </a>
+    }
+
+    <button
+      type="button"
+      class="bottom-nav-item"
+      [class.is-active]="isMoreActive()"
+      [attr.aria-expanded]="moreOpen()"
+      aria-haspopup="dialog"
+      (click)="toggleMore()"
+    >
+      <span class="bottom-nav-pill">
+        <span class="material-symbols-outlined text-[22px]!">
+          {{ moreOpen() ? 'close' : 'apps' }}
+        </span>
+      </span>
+      <span class="bottom-nav-label">Más</span>
+    </button>
+  </div>
+</nav>

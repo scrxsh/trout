@@ -1,17 +1,34 @@
 <!--ZONA DE ULTIMO REPORTE-->
-<div class="bg-secondary-container/10 border-l-8 border-secondary p-6 rounded-3xl flex items-center justify-between relative">
-  <div class="flex items-center space-x-6">
-    <div class="bg-secondary p-4 rounded-2xl text-white">
-      <span class="material-symbols-outlined text-3xl!">health_and_safety</span>
+@if (!dismissed()) {
+  <div class="bg-status-critical-container/60 border border-status-critical/25 border-l-4 border-l-status-critical p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative">
+    <div class="flex items-start sm:items-center gap-4 sm:gap-5 pr-6">
+      <div class="bg-status-critical p-3 sm:p-3.5 rounded-xl text-on-status-critical shrink-0">
+        <span class="material-symbols-outlined text-2xl!" aria-hidden="true">health_and_safety</span>
+      </div>
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-on-status-critical-container uppercase tracking-tight">
+          Alerta de temporada de contagios de Sarampión
+        </h2>
+        <p class="text-on-status-critical-container/90 font-medium text-xs sm:text-sm mt-0.5">
+          Las tasas de transmisión han aumentado un 15 % en los barrios del norte. Considera informar al Hospital.
+        </p>
+      </div>
     </div>
-    <div>
-      <h4 class="text-lg font-black text-secondary uppercase">Alerta de temporada de contagios de Sarampión</h4>
-      <p class="text-on-secondary-container font-medium">Las tasas de transmisión han aumentado un 15 % en los barrios del norte. Considera informar al Hospital.</p>
-    </div>
+
+    <a
+      routerLink="/alertas"
+      class="px-5 sm:px-6 py-2.5 sm:mr-9 bg-status-critical text-on-status-critical rounded-xl font-bold text-xs sm:text-sm shadow-card hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] shrink-0"
+    >
+      Ver acciones
+    </a>
+
+    <button
+      type="button"
+      aria-label="Cerrar alerta"
+      (click)="dismiss()"
+      class="absolute top-3 right-3.5 text-on-status-critical-container/70 hover:text-status-critical transition-colors cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-lg!" aria-hidden="true">close</span>
+    </button>
   </div>
-  <button class="px-8 py-3 mr-9 bg-secondary text-white rounded-full font-bold text-sm shadow-xl active:scale-95 transition-transform">Ver acciones</button>
-  <button class="absolute top-2 right-4 text-on-surface-variant hover:text-secondary transition-colors"><span class="material-symbols-outlined text-lg!">close</span></button>
-</div>
-
-
-
+}

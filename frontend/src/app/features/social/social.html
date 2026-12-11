@@ -1,6 +1,95 @@
-<div class="max-w-7xl mx-auto p-4 md:p-6">
+<div class="space-y-6 mt-4 sm:mt-6">
+  <!-- Cabecera Material Design 3 -->
+  <header data-tour="social-header" class="m3-page-header space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3 min-w-0">
+        <div class="size-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-2xl!" aria-hidden="true">groups</span>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">
+            Pulso Social Comunitario
+          </h1>
+          <p class="text-xs sm:text-sm text-on-surface-variant">
+            Reportes ciudadanos, encuestas comunitarias y comunicados de entidades verificadas en Chiquinquirá.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="filters self-start sm:self-auto shrink-0"
+        [attr.aria-expanded]="mostrarFiltros()"
+        (click)="mostrarFiltros.set(!mostrarFiltros())"
+      >
+        <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">filter_list</span>
+        <span>Filtros</span>
+        @if (activeFiltersCount() > 0) {
+          <span class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-primary text-on-primary text-[11px] font-bold tabular-nums">
+            {{ activeFiltersCount() }}
+          </span>
+        }
+      </button>
+    </div>
+
+    <!-- Panel de búsqueda y filtros oculto por defecto -->
+    @if (mostrarFiltros()) {
+      <div class="pt-4 border-t border-outline-variant/35 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-end gap-4 flex-1">
+          <div class="flex-1 max-w-sm space-y-1.5">
+            <label
+              for="social-search-input"
+              class="text-[11px] font-bold text-tertiary uppercase tracking-wider flex items-center gap-1"
+            >
+              <span class="material-symbols-outlined text-[14px]!" aria-hidden="true">search</span>
+              <span>Buscar</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]!" aria-hidden="true">
+                search
+              </span>
+              <input
+                id="social-search-input"
+                type="text"
+                [value]="searchQuery()"
+                (input)="searchQuery.set($any($event.target).value)"
+                placeholder="Buscar reportes o temas..."
+                aria-label="Buscar reportes o temas"
+                class="search-bar py-2! pr-9!"
+              />
+              @if (searchQuery()) {
+                <button
+                  type="button"
+                  (click)="searchQuery.set('')"
+                  aria-label="Limpiar búsqueda"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 size-6 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
+                >
+                  <span class="material-symbols-outlined text-[16px]!" aria-hidden="true">close</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="clearFilters()"
+            [disabled]="activeFiltersCount() === 0"
+            class="text-secondary text-sm font-semibold px-3.5 py-2 rounded-xl hover:bg-secondary-container/40 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-default self-start sm:self-end"
+          >
+            Limpiar filtros
+          </button>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/40 text-on-surface-variant text-xs font-semibold tabular-nums self-start md:self-end">
+          <span class="size-2 rounded-full bg-primary" aria-hidden="true"></span>
+          <span>{{ filteredPosts().length }} publicaciones</span>
+        </span>
+      </div>
+    }
+  </header>
+
   <div class="grid grid-cols-12 gap-6 items-start">
-    <main class="col-span-12 lg:col-span-8">
+    <section data-tour="social-feed" aria-label="Publicaciones del pulso social" class="col-span-12 lg:col-span-8">
       <app-social-feed
         [posts]="filteredPosts()"
         [activeTab]="activeTab()"
@@ -10,9 +99,9 @@
         (toggleBookmark)="onToggleBookmark($event)"
         (votePoll)="onVotePoll($event)"
       />
-    </main>
+    </section>
 
-    <aside class="col-span-12 lg:col-span-4 lg:sticky lg:top-6">
+    <aside data-tour="social-aside" class="col-span-12 lg:col-span-4 lg:sticky lg:top-20">
       <app-trends-aside
         [searchQuery]="searchQuery()"
         [trends]="trends"

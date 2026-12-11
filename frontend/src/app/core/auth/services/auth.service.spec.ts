@@ -11,10 +11,13 @@ describe('AuthService', () => {
   let httpTesting: HttpTestingController;
 
   beforeEach(() => {
+    localStorage.removeItem('trout-user-profiles');
+    localStorage.removeItem('trout-auth-email');
+    document.cookie = 'jwt_token=; path=/; max-age=0';
     TestBed.configureTestingModule({
       providers: [
         { provide: API_BASE_URL, useValue: 'http://api.trout.test/api/v1/' },
-        provideRouter([]),
+        provideRouter([{ path: 'login', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
@@ -25,6 +28,9 @@ describe('AuthService', () => {
 
   afterEach(() => {
     httpTesting.verify();
+    localStorage.removeItem('trout-user-profiles');
+    localStorage.removeItem('trout-auth-email');
+    document.cookie = 'jwt_token=; path=/; max-age=0';
   });
 
   it('should be created', () => {
@@ -83,5 +89,48 @@ describe('AuthService', () => {
     const ssrService = TestBed.inject(AuthService);
     expect(ssrService.getToken()).toBe('ssr-token-456');
     expect(ssrService.isAuthenticated()).toBe(true);
+  });
+
+  it('decodes JWT identity claims, links registered name, and allows updating display name', () => {
+    service
+      .register({
+        nombre: 'Carolina',
+        apellido: 'Martínez',
+        email: 'c.martinez@trout.org',
+        password: 'Password1',
+        phoneNumber: '3001234567',
+      })
+      .subscribe();
+
+    httpTesting
+      .expectOne('http://api.trout.test/api/v1/auth/register')
+      .flush({ numOfErrors: 0, msj: 'Exitoso!!!' });
+
+    const payloadJson = JSON.stringify({
+      sub: '42',
+      email: 'c.martinez@trout.org',
+      role: 'DOCTOR',
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    const encodedPayload = btoa(unescape(encodeURIComponent(payloadJson)))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    const fakeJwt = `eyJhbGciOiJSUzI1NiJ9.${encodedPayload}.signature`;
+
+    service.login({ email: 'c.martinez@trout.org', password: 'Password1' }).subscribe();
+    httpTesting.expectOne('http://api.trout.test/api/v1/auth/login').flush({ jwt: fakeJwt });
+
+    expect(service.currentUser()?.name).toBe('Carolina Martínez');
+    expect(service.currentUser()?.email).toBe('c.martinez@trout.org');
+    expect(service.currentUser()?.role).toBe('DOCTOR');
+    expect(service.currentUser()?.id).toBe('42');
+    expect(service.currentUser()?.initials).toBe('CM');
+
+    service.updateDisplayName('Dra. Carolina M.');
+    expect(service.currentUser()?.name).toBe('Dra. Carolina M.');
+
+    service.logout();
+    expect(service.currentUser()).toBeNull();
   });
 });

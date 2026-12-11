@@ -1,6 +1,23 @@
-import { Component, input, output, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import {
+  closeNativeDialog,
+  getAlertTypeStyle,
+  isBackdropClickOutsideDialog,
+  openNativeDialog,
+} from '@shared/index';
 import { Alerta, EstadoAlerta, TipoAlerta } from '../../data-access/alert.model';
 
 @Component({
@@ -9,10 +26,14 @@ import { Alerta, EstadoAlerta, TipoAlerta } from '../../data-access/alert.model'
   templateUrl: './alert-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './alert-modal.css',
+  host: {
+    '(document:keydown.escape)': 'cerrarModal()',
+  },
 })
 export class AlertModal {
+  private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialogEl');
 
-  alerta = input<Alerta|null>(null);
+  alerta = input<Alerta | null>(null);
   errorMessage = input<string | null>(null);
   isSaving = input<boolean>(false);
   cerrar = output<void>();
@@ -20,8 +41,8 @@ export class AlertModal {
 
   tiposAlerta: TipoAlerta[] = ['Critica', 'Advertencia', 'Informativa'];
   estadosAlerta: EstadoAlerta[] = ['Activa', 'Programada', 'Resuelta', 'Completada'];
+  readonly getTypeStyle = getAlertTypeStyle;
 
-  //Formulario reactivo con Signals, (placeholder)
   form = signal<Omit<Alerta, 'id'>>({
     titulo: '',
     descripcion: '',
@@ -31,13 +52,19 @@ export class AlertModal {
     destacada: false,
   });
 
-  constructor(){
+  readonly activeTypeStyle = computed(() => getAlertTypeStyle(this.form().tipo));
+
+  constructor() {
+    afterNextRender(() => {
+      openNativeDialog(this.dialogRef()?.nativeElement);
+    });
+
     effect(() => {
       const a = this.alerta();
-      if(a){
-        this.form.set({ ...a })
+      if (a) {
+        this.form.set({ ...a });
       } else {
-          this.form.set({
+        this.form.set({
           titulo: '',
           descripcion: '',
           fecha: new Date().toISOString().split('T')[0],
@@ -49,16 +76,33 @@ export class AlertModal {
     });
   }
 
-  patchForm(patch: Partial<Omit<Alerta, 'id'>>) {
+  patchForm(patch: Partial<Omit<Alerta, 'id'>>): void {
     this.form.update((f) => ({ ...f, ...patch }));
   }
 
-  onGuardar() {
+  onGuardar(): void {
     const f = this.form();
     if (!f.titulo.trim() || !f.descripcion.trim()) return;
     this.guardar.emit(f);
   }
 
+  cerrarModal(): void {
+    closeNativeDialog(this.dialogRef()?.nativeElement);
+    this.cerrar.emit();
+  }
 
+  protected onDialogCancel(event: Event): void {
+    event.preventDefault();
+    this.cerrarModal();
+  }
 
+  protected onDialogClose(): void {
+    this.cerrar.emit();
+  }
+
+  protected onDialogClick(event: MouseEvent): void {
+    if (isBackdropClickOutsideDialog(event, this.dialogRef()?.nativeElement)) {
+      this.cerrarModal();
+    }
+  }
 }

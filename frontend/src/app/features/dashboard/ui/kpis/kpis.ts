@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { KpiCard } from '@shared/index';
+import { DashboardStateService } from '../../data-access/dashboard-state.service';
 
 @Component({
   selector: 'app-kpis',
@@ -8,4 +9,7 @@ import { KpiCard } from '@shared/index';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './kpis.css',
 })
-export class Kpis {}
+export class Kpis {
+  protected readonly state = inject(DashboardStateService);
+  protected readonly kpis = this.state.kpis;
+}

@@ -1,0 +1,132 @@
+<div role="status" aria-busy="true" [attr.aria-label]="label()">
+  <span class="sr-only">{{ label() }}</span>
+
+  @switch (variant()) {
+    @case ('alert-cards') {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        @for (slot of slots(); track slot) {
+          <div class="rounded-xl border border-outline-variant/40 bg-surface-container-low/60 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <div class="svp-skeleton h-5 w-16 rounded-full"></div>
+                <div class="svp-skeleton h-5 w-16 rounded-full"></div>
+              </div>
+              <div class="svp-skeleton h-3 w-16"></div>
+            </div>
+            <div class="svp-skeleton h-4 w-4/5"></div>
+            <div class="svp-skeleton h-3 w-full"></div>
+            <div class="svp-skeleton h-3 w-2/3"></div>
+            <div class="pt-2 border-t border-outline-variant/25 flex justify-end gap-2">
+              <div class="svp-skeleton h-6 w-14 rounded-lg"></div>
+              <div class="svp-skeleton h-6 w-16 rounded-lg"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('news-hero') {
+      <div class="m3-card p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="svp-skeleton aspect-16/10 w-full rounded-2xl"></div>
+          <div class="svp-skeleton h-7 w-11/12"></div>
+          <div class="svp-skeleton h-4 w-full"></div>
+          <div class="svp-skeleton h-4 w-2/3"></div>
+        </div>
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="space-y-3">
+              <div class="svp-skeleton aspect-16/10 w-full rounded-xl"></div>
+              <div class="svp-skeleton h-4 w-11/12"></div>
+              <div class="svp-skeleton h-3 w-3/4"></div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @case ('news-detail') {
+      <div class="m3-card overflow-hidden">
+        <div class="svp-skeleton h-64 w-full rounded-none!"></div>
+        <div class="p-6 sm:p-8 space-y-4">
+          <div class="svp-skeleton h-4 w-40"></div>
+          <div class="svp-skeleton h-8 w-3/4"></div>
+          <div class="svp-skeleton h-4 w-full"></div>
+          <div class="svp-skeleton h-4 w-5/6"></div>
+        </div>
+      </div>
+    }
+
+    @case ('home-news') {
+      <div class="space-y-4">
+        <div class="svp-skeleton h-44 w-full rounded-2xl"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="svp-skeleton h-28 rounded-2xl"></div>
+          <div class="svp-skeleton h-28 rounded-2xl"></div>
+        </div>
+      </div>
+    }
+
+    @case ('home-alerts') {
+      <div class="space-y-3">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="svp-skeleton h-20 rounded-2xl"></div>
+        }
+      </div>
+    }
+
+    @case ('map') {
+      <div class="relative w-full h-full min-h-[420px] rounded-2xl border border-outline-variant/40 bg-surface-container-low p-4 flex flex-col justify-between">
+        <div class="flex flex-wrap gap-2">
+          <div class="svp-skeleton h-7 w-32 rounded-xl"></div>
+          <div class="svp-skeleton h-7 w-40 rounded-xl"></div>
+          <div class="svp-skeleton h-7 w-28 rounded-xl"></div>
+        </div>
+        <div class="svp-skeleton h-52 w-full rounded-xl my-4"></div>
+        <div class="self-end svp-skeleton h-16 w-64 rounded-xl"></div>
+      </div>
+    }
+
+    @case ('trends-metrics') {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        @for (item of [1, 2, 3, 4]; track item) {
+          <div class="m3-card p-5 space-y-3">
+            <div class="flex justify-between items-center">
+              <div class="svp-skeleton h-3 w-28"></div>
+              <div class="svp-skeleton size-6 rounded-lg"></div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <div class="svp-skeleton h-8 w-20"></div>
+              <div class="svp-skeleton h-5 w-20 rounded-full"></div>
+            </div>
+            <div class="svp-skeleton h-3 w-full"></div>
+            <div class="svp-skeleton h-1.5 w-full rounded-full"></div>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('trends-chart') {
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 m3-card p-6 space-y-4">
+          <div class="flex justify-between items-center">
+            <div class="svp-skeleton h-6 w-64"></div>
+            <div class="svp-skeleton h-8 w-40 rounded-xl"></div>
+          </div>
+          <div class="svp-skeleton h-72 w-full rounded-xl"></div>
+          <div class="svp-skeleton h-16 w-full rounded-xl"></div>
+        </div>
+        <div class="lg:col-span-4 space-y-6">
+          <div class="m3-card p-6 space-y-3">
+            <div class="svp-skeleton h-5 w-44"></div>
+            <div class="svp-skeleton h-44 w-full rounded-xl"></div>
+          </div>
+          <div class="m3-card p-6 space-y-3">
+            <div class="svp-skeleton h-5 w-40"></div>
+            <div class="svp-skeleton h-28 w-full rounded-xl"></div>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

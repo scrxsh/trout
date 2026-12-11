@@ -1,11 +1,29 @@
-<div class="min-h-screen bg-surface-container/40">
+<div class="min-h-dvh bg-background text-on-background">
+  @if (isNavigating()) {
+    <div class="svp-topbar" aria-hidden="true"></div>
+  }
   <app-sidebar />
-  <div class="flex flex-col transition-all duration-300 ease-in-out min-h-screen" [ngClass]="collapsed() ? 'ml-15' : 'ml-52'">
-    <main class="p-6 flex-1">
+  <div class="flex flex-col transition-[margin-left] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-dvh" [ngClass]="collapsed() ? 'md:ml-16' : 'md:ml-52'">
+    <main class="p-3 sm:p-4 md:p-6 pb-24 md:pb-6 flex-1">
       <app-navbar />
-        <router-outlet />
+      <router-outlet />
       <app-footer />
     </main>
   </div>
+  <app-bottom-nav />
+  @if (settingsModal.isOpen()) {
+    <app-settings />
+  }
+  @if (supportModal.isOpen()) {
+    <app-support />
+  }
+  @if (notificationsService.isOpen()) {
+    <app-notifications />
+  }
+  @if (profileModal.isOpen()) {
+    <app-profile />
+  }
+  @if (logoutConfirm.isOpen()) {
+    <app-logout-confirm-modal />
+  }
 </div>
-

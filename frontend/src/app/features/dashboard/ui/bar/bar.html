@@ -1,29 +1,153 @@
-<header class="bg-surface/80 my-3.5 mb-3.5 top-0 z-40 backdrop-blur-sm flex justify-between items-center px-8 py-4 shadow-[0_12px_32px_rgba(27,27,27,0.06)] rounded-2xl">
-    <div class="flex items-center space-x-8">
-        <nav class="hidden md:flex space-x-6">
-            <a class="text-tertiary font-bold border-b-2 border-tertiary transition-colors duration-300" href="#">Analytics</a>
-            <a class="text-on-background font-medium hover:text-secondary transition-colors duration-300" href="#">Perspectivas</a>
-            <a class="text-on-background font-medium hover:text-secondary transition-colors duration-300" href="#">Reportes</a>
-        </nav>
+<header class="m3-page-header my-3.5 space-y-4">
+  <div class="flex items-center gap-3 min-w-0">
+    <div class="size-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+      <span class="material-symbols-outlined text-2xl!" aria-hidden="true">monitoring</span>
     </div>
-    <div class="flex items-center space-x-4">
-    <!-- Global Filters -->
-    <div class="flex bg-surface-container-low rounded-full px-4 py-2 space-x-4">
-        <div class="flex items-center space-x-2">
-            <span class="material-symbols-outlined text-primary text-lg">calendar_today</span>
-            <span class="text-sm font-medium">Ultimo mes</span>
-            <span class="material-symbols-outlined text-xs" data-icon="expand_more">expand_more</span>
+    <div class="min-w-0">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">
+        Panel Epidemiológico
+      </h1>
+      <p class="text-xs sm:text-sm text-on-surface-variant">
+        Analítica territorial, proyecciones de riesgo y repositorio SIVIGILA.
+      </p>
+    </div>
+  </div>
+
+  <div class="pt-4 border-t border-outline-variant/30 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+    <!-- Pestañas de navegación del Dashboard -->
+    <nav aria-label="Vistas del panel epidemiológico" class="overflow-x-auto">
+      <div role="tablist" class="inline-flex items-center gap-1.5 min-w-max">
+        @for (tab of tabs; track tab.id) {
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="state.activeTab() === tab.id"
+            (click)="selectTab(tab.id)"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm transition-colors duration-200 cursor-pointer whitespace-nowrap"
+            [class]="
+              state.activeTab() === tab.id
+                ? 'bg-primary-container/65 text-on-primary-container font-bold shadow-xs'
+                : 'text-outline font-semibold hover:text-on-surface hover:bg-surface-container/70'
+            "
+          >
+            <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">{{ tab.icon }}</span>
+            <span>{{ tab.label }}</span>
+          </button>
+        }
+      </div>
+    </nav>
+
+    <!-- Buscador y botón de filtros estilo Alertas -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div class="relative w-full sm:w-64">
+        <span
+          class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-[20px]!"
+          aria-hidden="true"
+        >
+          search
+        </span>
+        <input
+          #searchInput
+          type="text"
+          aria-label="Buscar en dashboard"
+          placeholder="Buscar [Ctrl+K]..."
+          class="search-bar pr-9!"
+          [value]="state.searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+        @if (state.searchQuery()) {
+          <button
+            type="button"
+            aria-label="Limpiar búsqueda"
+            (click)="clearSearch()"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 size-6 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[16px]!" aria-hidden="true">close</span>
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="filters cursor-pointer"
+        [attr.aria-expanded]="state.showFilters()"
+        (click)="state.toggleFilters()"
+      >
+        <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">filter_list</span>
+        <span>Filtros</span>
+        @if (state.activeFiltersCount() > 0) {
+          <span
+            class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-primary text-on-primary text-[11px] font-bold"
+          >
+            {{ state.activeFiltersCount() }}
+          </span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel de filtros reactivos (Último mes, Barrio, Limpiar) -->
+  @if (state.showFilters()) {
+    <div class="flex flex-wrap items-end justify-between gap-4 pt-4 border-t border-outline-variant/35">
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label
+            for="dashboard-period-filter"
+            class="text-[11px] font-bold text-tertiary uppercase tracking-wider flex items-center gap-1"
+          >
+            <span class="material-symbols-outlined text-[14px]!" aria-hidden="true">calendar_today</span>
+            <span>Período</span>
+          </label>
+          <select
+            id="dashboard-period-filter"
+            class="option-filter text-on-surface"
+            [value]="state.selectedPeriod()"
+            (change)="onPeriodChange($event)"
+          >
+            @for (period of periods; track period.id) {
+              <option [value]="period.id" class="bg-surface text-on-surface">
+                {{ period.label }}
+              </option>
+            }
+          </select>
         </div>
-        <div class="w-px h-4 bg-outline-variant/30 my-auto"></div>
-        <div class="flex items-center space-x-2">
-            <span class="material-symbols-outlined text-primary text-lg">demography</span>
-            <span class="text-sm font-medium">Barrio</span>
-            <span class="material-symbols-outlined text-xs">expand_more</span>
+
+        <div class="flex flex-col gap-1.5">
+          <label
+            for="dashboard-barrio-filter"
+            class="text-[11px] font-bold text-tertiary uppercase tracking-wider flex items-center gap-1"
+          >
+            <span class="material-symbols-outlined text-[14px]!" aria-hidden="true">location_on</span>
+            <span>Barrio</span>
+          </label>
+          <select
+            id="dashboard-barrio-filter"
+            class="option-filter text-on-surface"
+            [value]="state.selectedBarrio()"
+            (change)="onBarrioChange($event)"
+          >
+            @for (barrio of barrios; track barrio) {
+              <option [value]="barrio" class="bg-surface text-on-surface">
+                {{ barrio }}
+              </option>
+            }
+          </select>
         </div>
+
+        <button
+          type="button"
+          class="text-secondary text-sm font-semibold px-3.5 py-2 rounded-xl hover:bg-secondary-container/40 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-default"
+          [disabled]="!state.hasActiveFilters()"
+          (click)="state.clearFilters()"
+        >
+          Limpiar filtros
+        </button>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-outline text-xs font-semibold">
+        <span class="size-2 rounded-full bg-primary" aria-hidden="true"></span>
+        <span>{{ resultsBadge() }}</span>
+      </span>
     </div>
-    <div class="relative">
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
-        <input class="bg-surface-container-high border-none rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary-fixed w-48 transition-all" placeholder="Buscar [Ctrl+K]..." type="text"/>
-    </div>
-    </div>
+  }
 </header>

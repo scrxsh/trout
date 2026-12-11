@@ -1,5 +1,5 @@
 <article
-  class="bg-surface rounded-2xl p-5 border border-outline-variant/40 shadow-sm space-y-3"
+  class="m3-card p-5 space-y-3"
   [class.border-l-4]="post().criticalBorder"
   [class.border-l-secondary]="post().criticalBorder"
 >
@@ -8,11 +8,12 @@
       <div
         [class]="
           post().avatarClass ||
-          'w-11 h-11 rounded-full bg-primary-container text-on-primary-container font-bold text-sm flex items-center justify-center shrink-0'
+          'size-11 rounded-full bg-primary-container text-on-primary-container font-bold text-sm flex items-center justify-center shrink-0'
         "
+        aria-hidden="true"
       >
         @if (post().avatarIcon) {
-          <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ post().avatarIcon }}</span>
+          <span class="material-symbols-outlined text-lg!">{{ post().avatarIcon }}</span>
         } @else {
           <span>{{ post().avatarInitials || 'TR' }}</span>
         }
@@ -20,13 +21,17 @@
 
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <h3 class="text-sm font-bold text-on-surface truncate">{{ post().authorName }}</h3>
+          <h2 class="text-sm font-bold text-on-surface truncate">{{ post().authorName }}</h2>
           @if (post().verified) {
-            <span class="material-symbols-outlined text-sm text-primary" aria-label="Fuente verificada">
+            <span
+              class="material-symbols-outlined text-sm! text-primary"
+              role="img"
+              aria-label="Fuente verificada"
+            >
               verified
             </span>
           }
-          <span class="text-xs text-outline">{{ post().handle }}</span>
+          <span class="text-xs text-on-surface-variant">{{ post().handle }}</span>
           <span class="text-xs text-outline">· {{ post().timestamp }}</span>
         </div>
       </div>
@@ -36,7 +41,7 @@
       <span
         [class]="
           post().badgeClass ||
-          'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container-low text-outline shrink-0'
+          'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container text-on-surface-variant shrink-0'
         "
       >
         {{ post().badge }}
@@ -49,20 +54,18 @@
   </p>
 
   @if (post().alertAttachment; as attachment) {
-    <div
-      class="rounded-xl bg-secondary-container/15 border border-secondary/30 p-3 flex items-center justify-between gap-3"
-    >
+    <div class="rounded-xl bg-status-critical-container/50 border border-status-critical/30 p-3.5 flex items-center justify-between gap-3">
       <div class="space-y-0.5 min-w-0">
-        <span class="text-[11px] font-bold uppercase tracking-wide text-secondary">
+        <span class="text-[11px] font-bold uppercase tracking-wide text-on-status-critical-container">
           {{ attachment.badge }}
         </span>
         <p class="text-sm font-bold text-on-surface">{{ attachment.title }}</p>
-        <p class="text-xs text-outline">{{ attachment.subtitle }}</p>
+        <p class="text-xs text-on-surface-variant">{{ attachment.subtitle }}</p>
       </div>
 
       <a
         [routerLink]="attachment.actionRoute"
-        class="px-3 py-1.5 rounded-lg bg-secondary text-on-secondary text-xs font-bold shrink-0 hover:opacity-90 transition-opacity"
+        class="px-3.5 py-2 rounded-lg bg-status-critical text-on-status-critical text-xs font-bold shrink-0 hover:opacity-90 transition-opacity"
       >
         Ver Mapa
       </a>
@@ -70,7 +73,7 @@
   }
 
   @if (post().poll; as poll) {
-    <div class="rounded-xl bg-surface-container-low border border-outline-variant/30 p-3 space-y-2">
+    <div class="rounded-xl bg-surface-container-low border border-outline-variant/35 p-3.5 space-y-2">
       <p class="text-xs font-bold text-on-surface">{{ poll.question }}</p>
 
       <div class="space-y-2">
@@ -79,55 +82,54 @@
           @let isSelected = poll.selectedOptionId === option.id;
           <button
             type="button"
+            [attr.aria-pressed]="isSelected"
             (click)="votePoll.emit({ postId: post().id, optionId: option.id })"
             class="relative overflow-hidden w-full text-left rounded-lg border px-3 py-2 text-xs transition-colors cursor-pointer bg-surface"
             [class]="
               isSelected
                 ? 'border-primary font-semibold text-on-surface'
-                : 'border-outline-variant/40 text-on-surface hover:border-primary/50'
+                : 'border-outline-variant/50 text-on-surface hover:border-primary/50'
             "
           >
             <div
-              class="absolute inset-y-0 left-0 transition-all"
-              [class]="isSelected ? 'bg-primary-container/60' : 'bg-surface-container-high'"
+              class="absolute inset-y-0 left-0 transition-[width]"
+              [class]="isSelected ? 'bg-primary-container/75' : 'bg-surface-container'"
               [style.width.%]="percent"
             ></div>
             <div class="relative flex items-center justify-between gap-2">
               <span>{{ option.label }}</span>
-              <span class="font-extrabold">{{ percent }}%</span>
+              <span class="font-extrabold tabular-nums">{{ percent }}%</span>
             </div>
           </button>
         }
       </div>
 
-      <p class="text-[11px] text-outline pt-0.5">
+      <p class="text-[11px] text-on-surface-variant pt-0.5 tabular-nums">
         {{ totalPollVotes() }} votos comunitarios · {{ poll.remainingText }}
       </p>
     </div>
   }
 
   @if (post().campaignBanner; as banner) {
-    <div
-      class="rounded-xl bg-linear-to-r from-primary via-tertiary to-primary-container p-4 text-on-primary space-y-1"
-    >
+    <div class="rounded-xl bg-linear-to-r from-primary to-tertiary p-4 text-on-primary space-y-1">
       <span class="text-[11px] font-bold uppercase tracking-wider text-on-primary/90">
         {{ banner.eyebrow }}
       </span>
-      <h4 class="text-base font-bold">{{ banner.title }}</h4>
-      <p class="text-xs text-on-primary/85">{{ banner.subtitle }}</p>
+      <h3 class="text-base font-bold text-on-primary">{{ banner.title }}</h3>
+      <p class="text-xs text-on-primary/90">{{ banner.subtitle }}</p>
     </div>
   }
 
-  <footer class="flex items-center justify-between pt-3 border-t border-outline-variant/25 text-xs text-outline">
-    <div class="flex items-center gap-4">
-      <span class="inline-flex items-center gap-1">
-        <span class="material-symbols-outlined text-base" aria-hidden="true">chat_bubble</span>
-        {{ post().commentsCount }}
+  <footer class="flex items-center justify-between pt-3 border-t border-outline-variant/30 text-xs text-on-surface-variant">
+    <div class="flex items-center gap-4 tabular-nums">
+      <span class="inline-flex items-center gap-1" [attr.aria-label]="post().commentsCount + ' comentarios'">
+        <span class="material-symbols-outlined text-base!" aria-hidden="true">chat_bubble</span>
+        <span>{{ post().commentsCount }}</span>
       </span>
 
-      <span class="inline-flex items-center gap-1">
-        <span class="material-symbols-outlined text-base" aria-hidden="true">repeat</span>
-        {{ post().repostsCount }}
+      <span class="inline-flex items-center gap-1" [attr.aria-label]="post().repostsCount + ' republicaciones'">
+        <span class="material-symbols-outlined text-base!" aria-hidden="true">repeat</span>
+        <span>{{ post().repostsCount }}</span>
       </span>
 
       <button
@@ -138,15 +140,13 @@
         class="inline-flex items-center gap-1 transition-colors cursor-pointer"
         [class]="post().liked ? 'text-secondary font-semibold' : 'hover:text-secondary'"
       >
-        <span class="material-symbols-outlined text-base" aria-hidden="true">
-          favorite
-        </span>
-        {{ post().likesCount }}
+        <span class="material-symbols-outlined text-base!" aria-hidden="true">favorite</span>
+        <span>{{ post().likesCount }}</span>
       </button>
 
-      <span class="inline-flex items-center gap-1">
-        <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
-        {{ post().viewsLabel }}
+      <span class="inline-flex items-center gap-1" [attr.aria-label]="post().viewsLabel + ' visualizaciones'">
+        <span class="material-symbols-outlined text-base!" aria-hidden="true">visibility</span>
+        <span>{{ post().viewsLabel }}</span>
       </span>
     </div>
 
@@ -158,9 +158,7 @@
       class="inline-flex items-center transition-colors cursor-pointer"
       [class]="post().bookmarked ? 'text-primary' : 'hover:text-on-surface'"
     >
-      <span class="material-symbols-outlined text-base" aria-hidden="true">
-        bookmark
-      </span>
+      <span class="material-symbols-outlined text-base!" aria-hidden="true">bookmark</span>
     </button>
   </footer>
 </article>

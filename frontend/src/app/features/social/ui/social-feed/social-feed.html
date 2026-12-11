@@ -1,22 +1,22 @@
 <div class="space-y-4">
   <nav
-    aria-label="Filtros del muro social"
-    class="bg-surface rounded-2xl p-2 border border-outline-variant/40 shadow-sm flex items-center justify-around text-sm font-semibold"
+    aria-label="Vistas del muro social"
+    class="m3-card p-1.5 grid grid-cols-3 gap-1.5 text-xs sm:text-sm font-semibold"
   >
     @for (tab of tabs; track tab.id) {
       <button
         type="button"
         (click)="tabChange.emit(tab.id)"
         [attr.aria-pressed]="activeTab() === tab.id"
-        class="flex-1 py-2.5 px-3 text-center transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+        class="py-2.5 px-3 rounded-xl text-center transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
         [class]="
           activeTab() === tab.id
-            ? 'text-primary border-b-2 border-primary font-bold'
-            : 'text-outline hover:text-on-surface'
+            ? 'bg-primary-container text-on-primary-container font-bold shadow-xs'
+            : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
         "
       >
         @if (tab.hasIndicator) {
-          <span class="w-2 h-2 rounded-full bg-secondary inline-block" aria-hidden="true"></span>
+          <span class="size-2 rounded-full bg-secondary inline-block" aria-hidden="true"></span>
         }
         <span>{{ tab.label }}</span>
       </button>
@@ -34,9 +34,7 @@
         (votePoll)="votePoll.emit($event)"
       />
     } @empty {
-      <div
-        class="bg-surface border border-outline-variant/40 rounded-2xl p-8 text-center text-sm text-outline"
-      >
+      <div class="m3-card p-8 text-center text-sm text-on-surface-variant">
         No se encontraron publicaciones para el filtro actual.
       </div>
     }

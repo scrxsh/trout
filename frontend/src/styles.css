@@ -1,88 +1,121 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, .high-contrast, .high-contrast *));
 @plugin "@tailwindcss/forms";
 @import 'leaflet/dist/leaflet.css';
 @import './styles/components.css';
+@import './styles/driver-m3.css';
 
 @font-face {
-    font-family: "Open Sans";
-    src:
-        url(../src/assets/fonts/open-sans.woff2) format("woff2"),
-        url(../src/assets/fonts/open-sans.ttf) format("truetype");
-    font-display: swap;
+  font-family: "Open Sans";
+  src:
+    url(../src/assets/fonts/open-sans.woff2) format("woff2"),
+    url(../src/assets/fonts/open-sans.ttf) format("truetype");
+  font-display: swap;
 }
 
 @theme {
-  /*Primario*/
+  /* Tipografía M3 */
+  --font-headline: "Open Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Open Sans", system-ui, -apple-system, sans-serif;
+  --font-label: "Open Sans", system-ui, -apple-system, sans-serif;
+
+  /* Primario (Azul institucional Trout) */
   --color-primary: #1a4480;
   --color-on-primary: #ffffff;
-  --color-primary-container: #d7e2ff;
-  --color-on-primary-container: #284677;
+  --color-primary-container: #d8e3f8;
+  --color-on-primary-container: #102d5c;
 
-  /* Secundario */
-  --color-secondary: #cf3a3a;
+  /* Secundario (Acento sanitario) */
+  --color-secondary: #c63535;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #fa5955;
+  --color-secondary-container: #ffdad6;
   --color-on-secondary-container: #5c0008;
 
   /* Terciario */
   --color-tertiary: #0b5694;
   --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #00467c;
-  --color-on-tertiary-container: #7eb5f9;
+  --color-tertiary-container: #cfe5ff;
+  --color-on-tertiary-container: #00315a;
 
-  /* Superficie */
-  --color-background: #f1f3f6;
-  --color-on-background: #161616;
+  /* Superficie (Neutros fríos armonizados para modo claro) */
+  --color-background: #f3f6fa;
+  --color-on-background: #141b24;
 
   --color-surface: #ffffff;
-  --color-on-surface: #161616;
+  --color-on-surface: #141b24;
+  --color-on-surface-variant: #445063;
 
-  /* Variantes de superficie */
-  --color-surface-container: #f0eded;
-  --color-surface-container-high: #eae7e7;
-  --color-surface-container-low: #f6f3f2;
+  /* Variantes tonales de superficie M3 */
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f7f9fc;
+  --color-surface-container: #eef2f7;
+  --color-surface-container-high: #e4eaf2;
+  --color-surface-container-highest: #dae2ec;
 
   /* Outline */
-  --color-outline: #757575;
-  --color-outline-variant: #c3c6d1;
+  --color-outline: #5c687a;
+  --color-outline-variant: #c7d1df;
 
   /* Error */
   --color-error: #ba1a1a;
   --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #410002;
+
+  /* Semánticos de estado (Crítica, Advertencia, Informativa, Éxito) */
+  --color-status-critical: #c62828;
+  --color-on-status-critical: #ffffff;
+  --color-status-critical-container: #fde8e8;
+  --color-on-status-critical-container: #7f1d1d;
+
+  --color-status-warning: #b45309;
+  --color-on-status-warning: #ffffff;
+  --color-status-warning-container: #fef3c7;
+  --color-on-status-warning-container: #78350f;
+
+  --color-status-info: #0b5694;
+  --color-on-status-info: #ffffff;
+  --color-status-info-container: #dceeff;
+  --color-on-status-info-container: #00315a;
+
+  --color-status-success: #157f3d;
+  --color-on-status-success: #ffffff;
+  --color-status-success-container: #dcfce7;
+  --color-on-status-success-container: #14532d;
 
   /* Extras */
-  --color-surface-tint: #395e9b;
+  --color-surface-tint: #1a4480;
+  --background-image-hero-gradient: linear-gradient(135deg, #102a52 25%, #1a4480 100%);
 
-  --background-image-hero-gradient: linear-gradient(135deg, #1a4480 25%, #d7e2ff 100%);
+  --chart-text: #334155;
+  --chart-grid: #e2e8f0;
 
-  --chart-text: #374151;
-  --chart-grid: #e5e7eb;
+  /* Sombras M3 sobrias */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px rgba(15, 23, 42, 0.04);
 
-    /* Sombras personalizadas */
-  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05),
-    0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-floating: 0 16px 32px -8px rgba(15, 23, 42, 0.16),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
 
-  --shadow-floating: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
-    0 10px 10px -5px rgba(0, 0, 0, 0.04);
-
-  /* Border radius personalizados */
-  --radius-card: 0.75rem;
-  --radius-btn: 0.375rem;
+  /* Border radius M3 */
+  --radius-modal: 0.75rem;
+  --radius-card: 1rem;
+  --radius-btn: 0.5rem;
 }
 
 :root {
-  font-family: "Open Sans", sans-serif;
+  font-family: "Open Sans", system-ui, -apple-system, sans-serif;
   font-size: 16px;
   color-scheme: light;
+  accent-color: var(--color-primary);
 }
 
 .dark {
   color-scheme: dark;
 
-  /*Primario*/
+  /* Primario */
   --color-primary: #8eb5ff;
   --color-on-primary: #082d5c;
   --color-primary-container: #284a7d;
@@ -100,43 +133,291 @@
   --color-tertiary-container: #07507e;
   --color-on-tertiary-container: #cce5ff;
 
-  /*Superficie*/
+  /* Superficie */
   --color-background: #101722;
   --color-on-background: #f1f5f9;
 
   --color-surface: #182231;
   --color-on-surface: #f1f5f9;
+  --color-on-surface-variant: #c4cedd;
 
-  /* Variantes con Superficie */
+  /* Variantes de superficie */
+  --color-surface-container-lowest: #111926;
+  --color-surface-container-low: #151e2b;
   --color-surface-container: #202c3d;
   --color-surface-container-high: #29384d;
-  --color-surface-container-low: #151e2b;
+  --color-surface-container-highest: #32435b;
 
   /* Outline */
   --color-outline: #aeb8c7;
   --color-outline-variant: #4b596c;
 
-
   /* Error */
   --color-error: #ffb4ab;
   --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
 
+  /* Semánticos de estado */
+  --color-status-critical: #ff8a80;
+  --color-on-status-critical: #5c0008;
+  --color-status-critical-container: #5f1417;
+  --color-on-status-critical-container: #ffdada;
+
+  --color-status-warning: #fbbf24;
+  --color-on-status-warning: #451a03;
+  --color-status-warning-container: #4d2d07;
+  --color-on-status-warning-container: #fde68a;
+
+  --color-status-info: #8bc4ff;
+  --color-on-status-info: #003354;
+  --color-status-info-container: #0b4470;
+  --color-on-status-info-container: #cfe5ff;
+
+  --color-status-success: #4ade80;
+  --color-on-status-success: #052e16;
+  --color-status-success-container: #114224;
+  --color-on-status-success-container: #bbf7d0;
 
   /* Extras */
   --color-surface-tint: #8eb5ff;
-
-  --background-image-hero-gradient: linear-gradient(135deg,#142f5a 25%,#263f68 100%);
-  --shadow-card:0 4px 10px rgba(0, 0, 0, 0.35);
-
-
+  --background-image-hero-gradient: linear-gradient(135deg, #0d1f3d 25%, #1d355a 100%);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-floating: 0 18px 36px -8px rgba(0, 0, 0, 0.55);
 
   --chart-text: #f3f4f6;
   --chart-grid: #374151;
 }
 
+.high-contrast {
+  color-scheme: dark;
 
+  /* Primario */
+  --color-primary: #facc15;
+  --color-on-primary: #000000;
+  --color-primary-container: #423300;
+  --color-on-primary-container: #fef08a;
+
+  /* Secundario */
+  --color-secondary: #ff6b6b;
+  --color-on-secondary: #000000;
+  --color-secondary-container: #5c0008;
+  --color-on-secondary-container: #ffdad7;
+
+  /* Terciario */
+  --color-tertiary: #38bdf8;
+  --color-on-tertiary: #000000;
+  --color-tertiary-container: #083344;
+  --color-on-tertiary-container: #bae6fd;
+
+  /* Superficie */
+  --color-background: #000000;
+  --color-on-background: #ffffff;
+
+  --color-surface: #0b0d12;
+  --color-on-surface: #ffffff;
+  --color-on-surface-variant: #e2e8f0;
+
+  /* Variantes de superficie */
+  --color-surface-container-lowest: #000000;
+  --color-surface-container-low: #05070a;
+  --color-surface-container: #141821;
+  --color-surface-container-high: #1f2533;
+  --color-surface-container-highest: #293142;
+
+  /* Outline */
+  --color-outline: #e2e8f0;
+  --color-outline-variant: #facc15;
+
+  /* Error */
+  --color-error: #ff6b6b;
+  --color-on-error: #000000;
+  --color-error-container: #5c0008;
+  --color-on-error-container: #ffffff;
+
+  /* Semánticos de estado */
+  --color-status-critical: #ff6b6b;
+  --color-on-status-critical: #000000;
+  --color-status-critical-container: #5c0008;
+  --color-on-status-critical-container: #ffffff;
+
+  --color-status-warning: #facc15;
+  --color-on-status-warning: #000000;
+  --color-status-warning-container: #423300;
+  --color-on-status-warning-container: #fef08a;
+
+  --color-status-info: #38bdf8;
+  --color-on-status-info: #000000;
+  --color-status-info-container: #083344;
+  --color-on-status-info-container: #e0f2fe;
+
+  --color-status-success: #4ade80;
+  --color-on-status-success: #000000;
+  --color-status-success-container: #052e16;
+  --color-on-status-success-container: #dcfce7;
+
+  /* Extras */
+  --color-surface-tint: #facc15;
+  --background-image-hero-gradient: linear-gradient(135deg, #0b0d12 25%, #1f2533 100%);
+  --shadow-card: 0 0 0 1px rgba(250, 204, 21, 0.35);
+  --shadow-floating: 0 0 0 2px rgba(250, 204, 21, 0.5);
+
+  --chart-text: #ffffff;
+  --chart-grid: #94a3b8;
+}
 
 body {
-    background-color: var(--color-background);
-    color: var(--color-on-background);
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+  font-family: var(--font-body);
 }
+
+/* Diálogos modales nativos: contención de scroll y backdrop sobrio */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0.52);
+}
+
+.high-contrast dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.78);
+}
+
+/* Foco accesible consistente */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Respeto a Forced Colors Mode */
+@media (forced-colors: active) {
+  dialog:modal {
+    border: 2px solid CanvasText;
+  }
+  .m3-card,
+  .m3-page-header,
+  .m3-modal-dialog {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =============================================
+   SVP Skeleton & Loading Animations
+   ============================================= */
+@keyframes svpShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes svpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes svpSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.svp-skeleton {
+  background: var(--color-surface-container);
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .svp-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-container) 25%,
+      var(--color-surface-container-low) 50%,
+      var(--color-surface-container) 75%
+    );
+    background-size: 200% 100%;
+    animation: svpShimmer 1.4s ease-in-out infinite;
+  }
+
+  .svp-fade-in {
+    animation: svpFadeIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+.svp-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2.5px solid var(--color-outline-variant);
+  border-top-color: var(--color-primary);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .svp-spinner {
+    animation: svpSpin 0.85s linear infinite;
+  }
+}
+
+.svp-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--color-primary) 0%,
+    var(--color-secondary) 50%,
+    var(--color-primary) 100%
+  );
+  background-size: 200% 100%;
+  z-index: 60;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .svp-topbar {
+    animation: svpShimmer 1.1s linear infinite;
+  }
+}
+
+/* Leaflet Popup M3 Tokens */
+.leaflet-popup-content-wrapper {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-floating);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+}
+
+.leaflet-popup-tip {
+  background-color: var(--color-surface);
+}
+
+.leaflet-popup-close-button {
+  color: var(--color-outline);
+}
+

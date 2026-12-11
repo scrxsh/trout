@@ -1,40 +1,57 @@
 @if (variant() === 'banner') {
-  <div
-    class="bg-surface rounded-2xl p-5 flex flex-col gap-2 shadow-sm relative overflow-hidden border-l-[6px]"
+  <article
+    class="bg-surface rounded-2xl p-5 flex flex-col gap-3 shadow-card border border-outline-variant/45 border-l-4 transition-colors hover:bg-surface-container-low/60"
     [ngClass]="style().border"
   >
-    <div class="flex justify-between items-center">
-      <div class="flex items-center gap-2">
-        <div class="p-1.5 rounded-full shrink-0" [ngClass]="style().iconBg">
-          <span class="material-symbols-outlined text-2xl!" [ngClass]="style().text">{{ style().icon }}</span>
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div
+          class="size-9 rounded-xl flex items-center justify-center shrink-0"
+          [ngClass]="style().iconBg"
+        >
+          <span class="material-symbols-outlined text-[20px]!" [ngClass]="style().text" aria-hidden="true">
+            {{ style().icon }}
+          </span>
         </div>
-        <span class="text-xs font-bold uppercase tracking-wider" [ngClass]="style().text">{{ tipo() }}</span>
+        <span class="text-xs font-bold uppercase tracking-wider truncate" [ngClass]="style().text">
+          {{ tipo() }}
+        </span>
       </div>
       @if (metaRight()) {
-        <span class="text-on-surface/70 text-xs">{{ metaRight() }}</span>
+        <span class="text-on-surface-variant text-[11px] font-semibold shrink-0">{{ metaRight() }}</span>
       }
     </div>
-    <h2 class="font-headline font-bold text-lg text-on-surface tracking-tight -mb-2">{{ titulo() }}</h2>
-    <p class="text-on-surface-variant text-sm leading-relaxed">{{ descripcion() }}</p>
+
+    <div class="space-y-1">
+      <h2 class="font-headline font-bold text-base sm:text-lg text-on-surface tracking-tight leading-snug">
+        {{ titulo() }}
+      </h2>
+      <p class="text-on-surface-variant text-xs sm:text-sm leading-relaxed">{{ descripcion() }}</p>
+    </div>
+
     @if (footerText()) {
-      <p class="text-on-surface/70 text-xs -mt-1">{{ footerText() }}</p>
+      <div class="pt-2 border-t border-outline-variant/30 flex items-center justify-between">
+        <span class="text-outline text-[11px] font-semibold tabular-nums">{{ footerText() }}</span>
+      </div>
     }
-  </div>
+  </article>
 } @else {
-  <div
-    class="bg-surface rounded-2xl p-5 border-l-5 shadow-sm relative overflow-hidden"
+  <article
+    class="bg-surface-container-low/80 rounded-xl p-4 border border-outline-variant/45 border-l-4 space-y-2"
     [ngClass]="style().border"
   >
-    <div class="flex items-start justify-between mb-2">
-      <div class="flex items-center gap-2">
-        <div class="w-2.5 h-2.5 rounded-full" [ngClass]="style().dot"></div>
-        <span class="font-label text-[11px] font-bold uppercase tracking-wider" [ngClass]="style().text">{{ tipo() }}</span>
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="size-2.5 rounded-full shrink-0" [ngClass]="style().dot" aria-hidden="true"></span>
+        <span class="font-label text-[11px] font-bold uppercase tracking-wider truncate" [ngClass]="style().text">
+          {{ tipo() }}
+        </span>
       </div>
       @if (metaRight()) {
-        <span class="text-on-surface-variant text-[10px] font-body">{{ metaRight() }}</span>
+        <span class="text-on-surface-variant text-[11px] font-medium shrink-0">{{ metaRight() }}</span>
       }
     </div>
-    <h4 class="font-headline font-bold text-on-surface mb-1 text-[16px]">{{ titulo() }}</h4>
-    <p class="text-on-surface-variant font-body text-xs">{{ descripcion() }}</p>
-  </div>
+    <h3 class="font-headline font-bold text-on-surface text-sm sm:text-base leading-snug">{{ titulo() }}</h3>
+    <p class="text-on-surface-variant font-body text-xs leading-relaxed">{{ descripcion() }}</p>
+  </article>
 }
