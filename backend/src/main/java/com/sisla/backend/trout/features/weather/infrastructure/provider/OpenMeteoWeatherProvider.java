@@ -115,7 +115,7 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
             int humidityPct = (int) Math.round(current.get("relative_humidity_2m").asDouble());
             double precipitationMm = Math.round(current.get("precipitation").asDouble() * 10.0) / 10.0;
             int windSpeedKmh = (int) Math.round(current.get("wind_speed_10m").asDouble());
-            String observedAt = current.get("time").asText();
+            String observedAt = current.get("time").asString();
 
             return new WeatherDTO(
                     locationName,
@@ -152,7 +152,7 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
             }
         }
         JsonNode timeNode = current.get("time");
-        if (timeNode == null || timeNode.isNull() || !timeNode.isString() || timeNode.asText().isBlank()) {
+        if (timeNode == null || timeNode.isNull() || !timeNode.isString() || timeNode.asString().isBlank()) {
             throw new ExternalServiceException("Campo meteorológico inválido o faltante: time");
         }
     }

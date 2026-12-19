@@ -7,7 +7,6 @@ public record WmoWeatherCondition(String label) {
             case 0 -> new WmoWeatherCondition("Despejado");
             case 1 -> new WmoWeatherCondition("Mayormente despejado");
             case 2 -> new WmoWeatherCondition("Parcialmente nublado");
-            case 3 -> new WmoWeatherCondition("Nublado");
             case 45, 48 -> new WmoWeatherCondition("Niebla");
             case 51, 53, 55, 56, 57 -> new WmoWeatherCondition("Llovizna");
             case 61, 63, 66 -> new WmoWeatherCondition("Lluvia");
